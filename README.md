@@ -94,7 +94,7 @@ Para decidir:
 | Nicolas ([@AlmeidaSNicolas](https://github.com/AlmeidaSNicolas)) | full stack |
 | [@Gustavomrib](https://github.com/Gustavomrib) | full stack |
 | [@EvertonMateus129](https://github.com/EvertonMateus129) | front-end |
-| 4º integrante | **A definir** na reunião de 14/12 |
+| [@joaocastro2](https://github.com/joaocastro2) | Back-end |
 
 Cada card tem um código (`FE`, `BE` ou `GERAL`) e a tag do time. Quem é de um time pega os cards do seu time e os gerais; o full stack pega qualquer um. Card novo usa os modelos de issue do repositório.
 
