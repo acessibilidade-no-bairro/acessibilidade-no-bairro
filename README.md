@@ -1,0 +1,147 @@
+# Acessibilidade no Bairro
+
+> **Rascunho.** Itens marcados como **a definir**, **a confirmar** ou **provisório** ainda podem mudar. Nada foi implementado.
+
+## O problema
+
+Pessoas com deficiência não sabem quais lugares são acessíveis. A dúvida prática é: **"vou conseguir entrar e usar esse lugar, antes de sair de casa?"**
+
+**Público:** pessoas com mobilidade reduzida e suas famílias.
+
+## A proposta
+
+Um mapa colaborativo do bairro, com avaliações de rampas, banheiros e acesso. A informação é detalhada por critério, em vez de uma nota geral.
+
+Referências a estudar: Wheelmap e a etiqueta `wheelchair` do OpenStreetMap.
+
+## Escopo do MVP (30 dias)
+
+### Dentro
+- Mapa e lista de lugares
+- Cadastro de usuário e login
+- Cadastro de lugares
+- Avaliações por critério
+- Filtros por categoria e critério
+
+### Fora
+- Fotos
+- Rotas acessíveis
+- Aplicativo nativo
+- Painel de moderação
+
+## Requisitos funcionais
+
+| ID | Requisito |
+|---|---|
+| RF01 | Ver os lugares no mapa e em lista, sem login |
+| RF02 | Criar conta e entrar |
+| RF03 | Cadastrar um lugar (nome, categoria, ponto no mapa) |
+| RF04 | Avaliar entrada/rampa, banheiro e circulação interna, com comentário |
+| RF05 | Ver o detalhe do lugar, com o resumo das avaliações |
+| RF06 | Filtrar por categoria e critério |
+| RF07 | Editar ou apagar a própria avaliação |
+
+## Regras de negócio
+
+- **RN01:** cada critério aceita **sim**, **parcial**, **não** ou **não sei**.
+- **RN02:** cada usuário tem no máximo uma avaliação por lugar.
+- **RN03:** só usuários autenticados cadastram lugares e avaliam.
+- **RN04:** só o autor edita ou apaga a sua avaliação.
+- **RN05:** a data da visita é exibida, porque a acessibilidade de um lugar pode mudar.
+
+## Requisitos não funcionais
+
+- **Acessibilidade:** meta WCAG 2.2 AA, com uso por teclado e leitor de tela, contraste adequado e nenhum estado indicado só por cor.
+- **Privacidade:** não guardar qual deficiência a pessoa tem. É dado de saúde, categoria especial no RGPD.
+- **Responsividade:** funcionar bem no celular.
+- **Custo:** usar apenas opções gratuitas.
+- **Qualidade:** testes automatizados, incluindo os caminhos de falha.
+
+## Tecnologias (proposta, a confirmar)
+
+| Camada | Tecnologia | Motivo |
+|---|---|---|
+| Back-end | Java 21, Spring Boot, Spring Security | Base sólida para API REST e autenticação |
+| Banco de dados | PostgreSQL, Flyway | Banco relacional com esquema versionado |
+| Front-end | React, TypeScript | Tipagem e componentes reutilizáveis |
+| Mapa | Leaflet, OpenStreetMap | Gratuito e sem chave; exige atribuição e respeito à política de uso dos tiles |
+| Testes | JUnit 5, Mockito, Testcontainers | Testes unitários e contra um PostgreSQL real |
+| Ambiente e API | Docker Compose, springdoc (OpenAPI) | Ambiente igual para a equipe e contrato documentado |
+
+Hospedagem: **a definir**.
+
+## Equipe
+
+| Integrante | Papel |
+|---|---|
+| Nicolas ([@AlmeidaSNicolas](https://github.com/AlmeidaSNicolas)) | Fullstack (**provisório**) |
+| [@Gustavomrib](https://github.com/Gustavomrib) | **A definir** |
+| [@EvertonMateus129](https://github.com/EvertonMateus129) | **A definir** |
+| 4º integrante | **Pendente** (ainda sem dados) |
+
+A equipe tem 2 pessoas fullstack; falta confirmar quem são. Divisão do front-end: **a definir**.
+
+## Exigências do Accelera Dev
+
+| Item | Situação |
+|---|---|
+| Template | **A confirmar** |
+| Stack obrigatória | **A confirmar** |
+| Entregas e prazos | Sem datas determinadas. A equipe trabalha com a meta de **1 mês** |
+
+## Modelo de dados (DER)
+
+Primeira versão, para validar com a equipe.
+
+```mermaid
+erDiagram
+    USUARIO ||--o{ LUGAR : cadastra
+    USUARIO ||--o{ AVALIACAO : faz
+    LUGAR ||--o{ AVALIACAO : recebe
+    USUARIO {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar senha_hash
+    }
+    LUGAR {
+        bigint id PK
+        varchar nome
+        varchar categoria
+        decimal latitude
+        decimal longitude
+        bigint criado_por_id FK
+    }
+    AVALIACAO {
+        bigint id PK
+        bigint usuario_id FK
+        bigint lugar_id FK
+        varchar entrada
+        varchar banheiro
+        varchar circulacao
+        varchar comentario "opcional"
+        date data_visita
+    }
+```
+
+### Restrições
+- `email` é único.
+- O par (`usuario_id`, `lugar_id`) é único em `AVALIACAO` (RN02).
+- `entrada`, `banheiro` e `circulacao` aceitam só SIM, PARCIAL, NAO ou NAO_SEI (RN01).
+- Todos os campos são obrigatórios, menos `comentario`.
+
+### Decisões
+- **Critérios como colunas:** são três e fixos no MVP, e o filtro fica mais simples. Se surgirem critérios novos com frequência, vale separar em uma tabela própria.
+- **Categoria como texto:** a lista de categorias ainda está **a definir**.
+- **Resumo do lugar calculado, não guardado:** evita dados desatualizados. A regra de cálculo, usada também no filtro, está **a definir**.
+
+## Como rodar
+
+**A definir.** Ainda não há código.
+
+## Próximos passos
+
+1. Apresentar a proposta à equipe.
+2. Validar requisitos e DER.
+3. Confirmar template e stack obrigatória com o Accelera Dev.
+4. Definir papéis, divisão do front-end, categorias e regra do resumo.
