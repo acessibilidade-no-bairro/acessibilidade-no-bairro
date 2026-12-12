@@ -1,6 +1,6 @@
 # Acessibilidade no Bairro
 
-> **Rascunho.** Itens marcados como **a definir**, **a confirmar** ou **provisório** ainda podem mudar. Por enquanto só existe a página inicial do front-end.
+> **Rascunho.** Itens marcados como **a definir**, **a confirmar** ou **provisório** ainda podem mudar. Por enquanto só existem a página inicial do front-end e o esqueleto do back-end.
 
 ## O problema
 
@@ -154,7 +154,7 @@ erDiagram
 
 ## Estrutura
 
-Monorepo: `frontend/` (React e TypeScript, com Vite) e, quando começar, `backend/`.
+Monorepo: `frontend/` (React e TypeScript, com Vite) e `backend/` (Java 21 e Spring Boot 4, com Maven).
 
 ## Como rodar
 
@@ -168,7 +168,16 @@ npm run dev
 
 O app abre em http://localhost:5173. Para verificar antes de um PR: `npm test`, `npm run lint` e `npm run build`.
 
-Back-end: **a definir**. Ainda não há código.
+Back-end, com JDK 21 e o Docker aberto:
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+O Docker Compose sobe o PostgreSQL sozinho e a API abre em http://localhost:8080. Para os testes: `./mvnw verify`.
+
+Por enquanto o Spring Security bloqueia todas as rotas. O usuário é `user` e a senha aparece no log.
 
 ## Próximos passos
 

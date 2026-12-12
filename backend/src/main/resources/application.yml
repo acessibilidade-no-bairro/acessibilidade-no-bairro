@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: acessibilidade-no-bairro
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # o esquema é criado só pelo Flyway
