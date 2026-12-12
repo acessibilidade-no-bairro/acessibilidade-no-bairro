@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: 'postgres:18'
+    environment:
+      - 'POSTGRES_DB=acessibilidade'
+      - 'POSTGRES_PASSWORD=somente-local'
+      - 'POSTGRES_USER=acessibilidade'
+    ports:
+      - '5432'
