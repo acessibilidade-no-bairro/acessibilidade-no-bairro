@@ -1,6 +1,6 @@
 # Acessibilidade no Bairro
 
-> **Rascunho.** Itens marcados como **a definir**, **a confirmar** ou **provisório** ainda podem mudar. Nada foi implementado.
+> **Rascunho.** Itens marcados como **a definir**, **a confirmar** ou **provisório** ainda podem mudar. Por enquanto só existe a página inicial do front-end.
 
 ## O problema
 
@@ -135,9 +135,23 @@ erDiagram
 - **Categoria como texto:** a lista de categorias ainda está **a definir**.
 - **Resumo do lugar calculado, não guardado:** evita dados desatualizados. A regra de cálculo, usada também no filtro, está **a definir**.
 
+## Estrutura
+
+Monorepo: `frontend/` (React e TypeScript, com Vite) e, quando começar, `backend/`.
+
 ## Como rodar
 
-**A definir.** Ainda não há código.
+Front-end, com Node 22.22.2+, 24.15+ ou 26+:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+O app abre em http://localhost:5173. Para verificar antes de um PR: `npm test`, `npm run lint` e `npm run build`.
+
+Back-end: **a definir**. Ainda não há código.
 
 ## Próximos passos
 
