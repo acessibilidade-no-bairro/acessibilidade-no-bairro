@@ -89,14 +89,14 @@ Para decidir:
 
 ## Equipe
 
-| Integrante | Papel |
+| Integrante | Time |
 |---|---|
-| Nicolas ([@AlmeidaSNicolas](https://github.com/AlmeidaSNicolas)) | Fullstack (**provisório**) |
-| [@Gustavomrib](https://github.com/Gustavomrib) | **A definir** |
-| [@EvertonMateus129](https://github.com/EvertonMateus129) | **A definir** |
-| 4º integrante | **Pendente** (ainda sem dados) |
+| Nicolas ([@AlmeidaSNicolas](https://github.com/AlmeidaSNicolas)) | full stack |
+| [@Gustavomrib](https://github.com/Gustavomrib) | full stack |
+| [@EvertonMateus129](https://github.com/EvertonMateus129) | front-end |
+| 4º integrante | **A definir** na reunião de 14/12 |
 
-A equipe tem 2 pessoas fullstack; falta confirmar quem são. Divisão do front-end: **a definir**.
+Cada card tem um código (`FE`, `BE` ou `GERAL`) e a tag do time. Quem é de um time pega os cards do seu time e os gerais; o full stack pega qualquer um. Card novo usa os modelos de issue do repositório.
 
 ## Exigências do Accelera Dev
 
