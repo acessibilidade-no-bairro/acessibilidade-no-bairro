@@ -68,7 +68,24 @@ Referências a estudar: Wheelmap e a etiqueta `wheelchair` do OpenStreetMap.
 | Testes | JUnit 5, Mockito, Testcontainers | Testes unitários e contra um PostgreSQL real |
 | Ambiente e API | Docker Compose, springdoc (OpenAPI) | Ambiente igual para a equipe e contrato documentado |
 
-Hospedagem: **a definir**.
+## Hospedagem (a discutir)
+
+Ainda não está decidido se o projeto será hospedado. Ponto para a reunião de **segunda, 14/12, às 18:30 (horário de Brasília)**.
+
+| Parte | Opção inicial | Atenção no plano gratuito |
+|---|---|---|
+| Front-end | Vercel | O plano Hobby não faz deploy de repositório **privado** de uma organização do GitHub (relatos na comunidade da Vercel) |
+| Back-end | Render | O serviço dorme após 15 minutos sem acesso e leva cerca de 1 minuto para voltar |
+| Banco de dados | Neon (PostgreSQL gerenciado) | Conferir os limites atuais do plano gratuito |
+
+### Banco de dados
+- **Desenvolvimento:** PostgreSQL em contêiner, com Docker Compose, igual para toda a equipe.
+- **Ambiente hospedado:** PostgreSQL no Neon.
+- **Esquema:** as mesmas migrações do Flyway são aplicadas nos dois.
+
+Para decidir:
+- Vamos hospedar já no MVP ou só rodar localmente no começo?
+- O repositório da organização será público ou privado?
 
 ## Equipe
 
