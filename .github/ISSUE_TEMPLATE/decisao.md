@@ -6,6 +6,12 @@ labels: decisão, todos
 ---
 ## Contexto
 
+## Time
+todos
+
+## Requisito
+RF / RN, ou "Não se aplica"
+
 ## Pergunta para a reunião
 
 ## Decisão
