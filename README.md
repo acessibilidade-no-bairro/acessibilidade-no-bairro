@@ -194,6 +194,13 @@ Monorepo: `frontend/` (React e TypeScript, com Vite) e `backend/` (Java 21 e Spr
 
 ## Como rodar
 
+Clone o repositório e entre na pasta do projeto:
+
+```bash
+git clone https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro.git
+cd acessibilidade-no-bairro
+```
+
 Front-end, com Node 22.22.2+, 24.15+ ou 26+:
 
 ```bash
