@@ -152,6 +152,42 @@ erDiagram
 - **Categoria como texto:** a lista de categorias ainda está **a definir**.
 - **Resumo do lugar calculado, não guardado:** evita dados desatualizados. A regra de cálculo, usada também no filtro, está **a definir**.
 
+## Formato de erro da API
+
+Os erros tratados pela API usam o `ProblemDetail` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), com o tipo de conteúdo `application/problem+json`.
+
+| Campo | Conteúdo |
+|---|---|
+| `status` | Código HTTP |
+| `title` | Nome do status |
+| `detail` | Descrição do erro |
+| `errors` | Só em erro de validação: lista com `field` e `message` |
+
+Recurso inexistente (404):
+
+```json
+{
+  "status": 404,
+  "title": "Not Found",
+  "detail": "Place not found"
+}
+```
+
+Dados inválidos (400):
+
+```json
+{
+  "status": 400,
+  "title": "Bad Request",
+  "detail": "Invalid request content.",
+  "errors": [
+    { "field": "name", "message": "must not be blank" }
+  ]
+}
+```
+
+Ainda **não** seguem este formato: as respostas 401 e 403 do Spring Security e os erros inesperados (500).
+
 ## Estrutura
 
 Monorepo: `frontend/` (React e TypeScript, com Vite) e `backend/` (Java 21 e Spring Boot 4, com Maven).
