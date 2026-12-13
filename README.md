@@ -112,40 +112,41 @@ First version, to validate with the team.
 
 ```mermaid
 erDiagram
-    USUARIO ||--o{ LUGAR : cadastra
-    USUARIO ||--o{ AVALIACAO : faz
-    LUGAR ||--o{ AVALIACAO : recebe
-    USUARIO {
+    APP_USER ||--o{ PLACE : registers
+    APP_USER ||--o{ ASSESSMENT : writes
+    PLACE ||--o{ ASSESSMENT : receives
+    APP_USER {
         bigint id PK
-        varchar nome
+        varchar name
         varchar email UK
-        varchar senha_hash
+        varchar password_hash
     }
-    LUGAR {
+    PLACE {
         bigint id PK
-        varchar nome
-        varchar categoria
+        varchar name
+        varchar category
         decimal latitude
         decimal longitude
-        bigint criado_por_id FK
+        bigint created_by_id FK
     }
-    AVALIACAO {
+    ASSESSMENT {
         bigint id PK
-        bigint usuario_id FK
-        bigint lugar_id FK
-        varchar entrada
-        varchar banheiro
-        varchar circulacao
-        varchar comentario "opcional"
-        date data_visita
+        bigint user_id FK
+        bigint place_id FK
+        varchar entrance
+        varchar restroom
+        varchar circulation
+        varchar comment "optional"
+        date visit_date
     }
 ```
 
 ### Constraints
 - `email` is unique.
-- The pair (`usuario_id`, `lugar_id`) is unique in `AVALIACAO` (RN02).
-- `entrada`, `banheiro`, and `circulacao` only accept `SIM`, `PARCIAL`, `NAO`, or `NAO_SEI` (RN01).
-- All fields are required, except `comentario`.
+- The user table is `APP_USER` because `user` is a reserved word in PostgreSQL.
+- The pair (`user_id`, `place_id`) is unique in `ASSESSMENT` (RN02).
+- `entrance`, `restroom`, and `circulation` only accept `YES`, `PARTIAL`, `NO`, or `UNKNOWN` (RN01).
+- All fields are required, except `comment`.
 
 ### Decisions
 - **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
