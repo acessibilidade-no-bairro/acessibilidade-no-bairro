@@ -1,4 +1,4 @@
 package br.com.acessibilidadenobairro.shared.exception;
 
-public record FieldErrorResponse() {
+public record FieldErrorResponse(String field, String message) {
 }
