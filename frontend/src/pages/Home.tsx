@@ -1,16 +1,16 @@
 import { Link } from 'react-router'
-import { criterios, icone, respostas, type Resposta } from '../avaliacao'
-import { DemoFiltro } from '../components/DemoFiltro'
-import { ResumoExemplo } from '../components/ResumoExemplo'
+import { answers, criteria, icon, type Answer } from '../assessment'
+import { FilterDemo } from '../components/FilterDemo'
+import { SampleSummary } from '../components/SampleSummary'
 
-const explicacoes: Record<Resposta, string> = {
+const explanations: Record<Answer, string> = {
   sim: 'Dá para usar',
   parcial: 'Dá, com ressalvas',
   nao: 'Não dá para usar',
   'nao-sei': 'Ainda sem resposta',
 }
 
-export function Inicial() {
+export function Home() {
   return (
     <>
       <title>Acessibilidade no Bairro</title>
@@ -25,7 +25,7 @@ export function Inicial() {
               <a className="btn o" href="#como">Como funciona</a>
             </div>
           </div>
-          <DemoFiltro />
+          <FilterDemo />
         </div>
       </div>
 
@@ -34,11 +34,11 @@ export function Inicial() {
           <h2>Três respostas em vez de uma nota</h2>
           <p className="lead">Um lugar pode ter rampa na porta e um banheiro onde a cadeira não entra. Cada critério é avaliado separado.</p>
           <ul className="g3">
-            {criterios.map((c) => (
+            {criteria.map((c) => (
               <li key={c.id}>
-                <img src={icone.criterio(c.id)} alt="" />
-                <h3>{c.nome}</h3>
-                <p>{c.pergunta}</p>
+                <img src={icon.criterion(c.id)} alt="" />
+                <h3>{c.name}</h3>
+                <p>{c.question}</p>
               </li>
             ))}
           </ul>
@@ -50,12 +50,12 @@ export function Inicial() {
           <h2>Fácil de ler, mesmo sem ver as cores</h2>
           <p className="lead">Cada resposta tem forma, texto e cor próprios.</p>
           <ul className="g4">
-            {(Object.keys(respostas) as Resposta[]).map((r) => (
-              <li key={r}>
-                <img src={icone.estado(r)} alt="" />
+            {(Object.keys(answers) as Answer[]).map((a) => (
+              <li key={a}>
+                <img src={icon.state(a)} alt="" />
                 <div>
-                  <b>{respostas[r]}</b>
-                  <span>{explicacoes[r]}</span>
+                  <b>{answers[a]}</b>
+                  <span>{explanations[a]}</span>
                 </div>
               </li>
             ))}
@@ -74,7 +74,7 @@ export function Inicial() {
             </ol>
             <p className="lead">Não perguntamos nem guardamos qual é a sua deficiência.</p>
           </div>
-          <ResumoExemplo />
+          <SampleSummary />
         </div>
       </section>
 
@@ -85,7 +85,7 @@ export function Inicial() {
               <h2>Conhece um lugar do bairro?</h2>
               <p>Sua visita pode evitar que alguém saia de casa e não consiga entrar.</p>
             </div>
-            {/* RN03: avaliar exige conta */}
+            {/* RN03: submitting an assessment requires an account */}
             <Link className="btn y" to="/entrar">Avaliar um lugar</Link>
           </div>
         </section>

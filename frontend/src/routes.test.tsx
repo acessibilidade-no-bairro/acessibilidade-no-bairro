@@ -2,40 +2,40 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
-import { rotas } from './rotas'
+import { routes } from './routes'
 
 beforeAll(() => {
-  vi.stubGlobal('scrollTo', () => {}) // o jsdom não implementa rolagem
+  vi.stubGlobal('scrollTo', () => {}) // jsdom does not implement scrolling
 })
 afterEach(cleanup)
 
-function abrir(caminho: string) {
-  render(<RouterProvider router={createMemoryRouter(rotas, { initialEntries: [caminho] })} />)
+function renderAt(path: string) {
+  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
 }
 
 function demo() {
   return within(screen.getByRole('group', { name: /filtro por critério/i }))
 }
 
-test('trocar o filtro muda as respostas dos lugares', async () => {
-  abrir('/')
-  const livraria = () => demo().getByText(/Livraria do Largo/).textContent
-  expect(livraria()).toContain('Parcial')
+test('changing the filter changes the answers of the places', async () => {
+  renderAt('/')
+  const bookshop = () => demo().getByText(/Livraria do Largo/).textContent
+  expect(bookshop()).toContain('Parcial')
 
   await userEvent.click(demo().getByRole('button', { name: 'Banheiro' }))
 
-  expect(livraria()).toContain('Não')
+  expect(bookshop()).toContain('Não')
   expect(demo().getByRole('button', { name: 'Banheiro' }).getAttribute('aria-pressed')).toBe('true')
   expect(demo().getByRole('button', { name: 'Entrada' }).getAttribute('aria-pressed')).toBe('false')
 })
 
-test('o botão "Ver o mapa" leva à página do mapa', async () => {
-  abrir('/')
+test('the "Ver o mapa" button leads to the map page', async () => {
+  renderAt('/')
   await userEvent.click(screen.getByRole('link', { name: 'Ver o mapa' }))
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mapa')
 })
 
-test('endereço inexistente mostra página não encontrada', () => {
-  abrir('/nao-existe')
+test('unknown address shows the not found page', () => {
+  renderAt('/does-not-exist')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Página não encontrada')
 })
