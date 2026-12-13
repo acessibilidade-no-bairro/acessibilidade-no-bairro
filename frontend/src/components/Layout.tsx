@@ -1,7 +1,7 @@
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 export function Layout() {
-  const naInicial = useLocation().pathname === '/'
+  const isHome = useLocation().pathname === '/'
 
   return (
     <>
@@ -12,10 +12,10 @@ export function Layout() {
             <img src="/identidade/logo/logo-fundo-claro.svg" alt="Acessibilidade no Bairro" />
           </Link>
           <nav aria-label="Principal">
-            {naInicial && (
+            {isHome && (
               <>
-                <a className="secao" href="#criterios">O que avaliamos</a>
-                <a className="secao" href="#como">Como funciona</a>
+                <a className="section-link" href="#criterios">O que avaliamos</a>
+                <a className="section-link" href="#como">Como funciona</a>
               </>
             )}
             <Link to="/entrar">Entrar</Link>
