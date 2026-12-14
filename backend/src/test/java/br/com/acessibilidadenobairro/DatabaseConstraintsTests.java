@@ -58,6 +58,22 @@ class DatabaseConstraintsTests {
 						1, 1, 1, "YES", "YES", "YES", "x".repeat(501)));
 	}
 
+	@Test
+	void rejectsLatitudeOutsideTheAllowedRange() {
+		insertUser(1, "User", "person@example.com");
+
+		assertThrows(DataIntegrityViolationException.class,
+				() -> insertPlace(1, 1, 90.01, 0.0));
+	}
+
+	@Test
+	void rejectsLongitudeOutsideTheAllowedRange() {
+		insertUser(1, "User", "person@example.com");
+
+		assertThrows(DataIntegrityViolationException.class,
+				() -> insertPlace(1, 1, 0.0, -180.01));
+	}
+
 	private void insertUser(long id, String name, String email) {
 		jdbcTemplate.update(
 				"INSERT INTO app_user (id, name, email, password_hash) VALUES (?, ?, ?, ?)",
@@ -65,10 +81,14 @@ class DatabaseConstraintsTests {
 	}
 
 	private void insertPlace(long id, long createdById) {
+		insertPlace(id, createdById, 0.0, 0.0);
+	}
+
+	private void insertPlace(long id, long createdById, double latitude, double longitude) {
 		jdbcTemplate.update(
 				"INSERT INTO place (id, name, category, latitude, longitude, created_by_id) "
 						+ "VALUES (?, ?, ?, ?, ?, ?)",
-				id, "Place", "Cafe", 0.0, 0.0, createdById);
+				id, "Place", "Cafe", latitude, longitude, createdById);
 	}
 
 	private void insertAssessment(long id, long userId, long placeId, String entrance) {

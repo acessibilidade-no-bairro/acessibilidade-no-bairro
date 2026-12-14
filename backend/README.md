@@ -12,6 +12,8 @@ With JDK 21 and Docker running:
 
 Docker Compose starts PostgreSQL automatically and the API opens at http://localhost:8080.
 
+If you already have a local database volume from an earlier configuration, recreate it with `docker compose down -v` before starting the application.
+
 For now, Spring Security blocks all routes. The username is `user` and the password appears in the log.
 
 ## Checks
