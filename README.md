@@ -70,7 +70,7 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-Docker Compose starts PostgreSQL automatically, and the API opens at http://localhost:8080. To customize the database settings, copy `.env.example` to `.env` in `backend/` and set `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT`. Details are in [`backend/README.md`](backend/README.md).
+Docker Compose starts PostgreSQL automatically, and the API opens at http://localhost:8080. To customize the database settings, copy `.env.example` to `.env` in `backend/` and set `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_PORT`. Details are in [`backend/README.md`](backend/README.md).
 
 ## How to contribute
 

@@ -3,6 +3,7 @@ package br.com.acessibilidadenobairro;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -12,9 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -42,13 +46,53 @@ class DatabaseConstraintsTests {
 				() -> insertAssessment(2, 1, 1, "NO"));
 	}
 
-	@Test
-	void rejectsAssessmentCriteriaOutsideTheAllowedValues() {
+	@ParameterizedTest
+	@MethodSource("invalidCriteria")
+	void rejectsCriteriaOutsideTheAllowedValues(String criterion, String value) {
 		insertUser(1, "User", "person@example.com");
 		insertPlace(1, 1);
 
 		assertThrows(DataIntegrityViolationException.class,
-				() -> insertAssessment(1, 1, 1, "INVALID"));
+				() -> insertAssessmentWithCriterion(criterion, value));
+	}
+
+	@ParameterizedTest
+	@MethodSource("validCriteria")
+	void acceptsEveryAllowedCriteriaValue(String criterion, String value) {
+		insertUser(1, "User", "person@example.com");
+		insertPlace(1, 1);
+
+		assertDoesNotThrow(() -> insertAssessmentWithCriterion(criterion, value));
+	}
+
+	@Test
+	void acceptsSameUserOnAnotherPlaceAndAnotherUserOnSamePlace() {
+		insertUser(1, "First User", "first@example.com");
+		insertUser(2, "Second User", "second@example.com");
+		insertPlace(1, 1);
+		insertPlace(2, 1);
+		insertAssessment(1, 1, 1, "YES");
+
+		assertDoesNotThrow(() -> insertAssessment(2, 1, 2, "YES"));
+		assertDoesNotThrow(() -> insertAssessment(3, 2, 1, "YES"));
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+			"app_user, name, 100",
+			"app_user, email, 254",
+			"app_user, password_hash, 255",
+			"place, name, 150",
+			"place, category, 50"
+	})
+	void acceptsTextAtTheMaximumLengthAndRejectsOneMore(String table, String column, int maxLength) {
+		insertUser(1, "User", "person@example.com");
+		insertPlace(1, 1);
+		String update = "UPDATE " + table + " SET " + column + " = ? WHERE id = 1";
+
+		assertDoesNotThrow(() -> jdbcTemplate.update(update, "x".repeat(maxLength)));
+		assertThrows(DataIntegrityViolationException.class,
+				() -> jdbcTemplate.update(update, "x".repeat(maxLength + 1)));
 	}
 
 	@Test
@@ -64,20 +108,22 @@ class DatabaseConstraintsTests {
 						1, 1, 1, "YES", "YES", "YES", "x".repeat(501)));
 	}
 
-	@Test
-	void rejectsLatitudeOutsideTheAllowedRange() {
+	@ParameterizedTest
+	@CsvSource({"-90.01", "90.01"})
+	void rejectsLatitudeOutsideTheAllowedRange(double value) {
 		insertUser(1, "User", "person@example.com");
 
 		assertThrows(DataIntegrityViolationException.class,
-				() -> insertPlace(1, 1, 90.01, 0.0));
+				() -> insertPlace(1, 1, value, 0.0));
 	}
 
-	@Test
-	void rejectsLongitudeOutsideTheAllowedRange() {
+	@ParameterizedTest
+	@CsvSource({"-180.01", "180.01"})
+	void rejectsLongitudeOutsideTheAllowedRange(double value) {
 		insertUser(1, "User", "person@example.com");
 
 		assertThrows(DataIntegrityViolationException.class,
-				() -> insertPlace(1, 1, 0.0, -180.01));
+				() -> insertPlace(1, 1, 0.0, value));
 	}
 
 	@ParameterizedTest
@@ -142,6 +188,32 @@ class DatabaseConstraintsTests {
 
 		assertDoesNotThrow(() -> insertAssessmentWithComment(1, 1, 1, "x".repeat(500)));
 		assertDoesNotThrow(() -> insertAssessmentWithComment(2, 2, 2, null));
+	}
+
+	private static final List<String> CRITERIA = List.of("entrance", "restroom", "circulation");
+
+	static Stream<?> invalidCriteria() {
+		return combine("INVALID", "yes", " YES", "YES ", "");
+	}
+
+	static Stream<?> validCriteria() {
+		return combine("YES", "PARTIAL", "NO", "UNKNOWN");
+	}
+
+	private static Stream<?> combine(String... values) {
+		return CRITERIA.stream()
+				.flatMap(criterion -> Stream.of(values).map(value -> arguments(criterion, value)));
+	}
+
+	private void insertAssessmentWithCriterion(String criterion, String value) {
+		jdbcTemplate.update(
+				"INSERT INTO assessment "
+						+ "(id, user_id, place_id, entrance, restroom, circulation, visit_date) "
+						+ "VALUES (?, ?, ?, ?, ?, ?, CURRENT_DATE)",
+				1, 1, 1,
+				criterion.equals("entrance") ? value : "YES",
+				criterion.equals("restroom") ? value : "YES",
+				criterion.equals("circulation") ? value : "YES");
 	}
 
 	private void insertWithNullRequiredField(String table, String column) {
