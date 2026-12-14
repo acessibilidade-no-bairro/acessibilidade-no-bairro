@@ -49,6 +49,15 @@ References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
 - **RN04:** only the author can edit or delete their rating.
 - **RN05:** the visit date is displayed, because a place's accessibility can change.
 
+## Decisions on 12/13
+
+- The name, email and other data of who wrote a rating are never shown.
+- Place details can be viewed without logging in.
+- Email is unique, ignoring upper and lower case.
+- Passwords have at least 8 characters. One too long for the hashing algorithm is rejected with a clear error.
+- Comments have at most 500 characters.
+- The visit date cannot be in the future.
+
 ## Non-Functional Requirements
 
 - **Accessibility:** WCAG 2.2 AA target, with keyboard and screen reader support, adequate contrast, and no state indicated by color alone.

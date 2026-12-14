@@ -12,7 +12,7 @@
 <img src="https://img.shields.io/badge/TypeScript-3A1245?style=flat-square&logo=typescript&logoColor=FFC91F" alt="TypeScript" />
 <img src="https://img.shields.io/badge/Vite-3A1245?style=flat-square&logo=vite&logoColor=FFC91F" alt="Vite" />
 
-**[Product](PRODUCT.md)** · **[How to run](#how-to-run)** · **[How to contribute](#how-to-contribute)** · **[Issues](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues)** · **[Board](https://github.com/orgs/acessibilidade-no-bairro/projects/1)**
+**[Product](PRODUCT.md)** · **[Requirements](PRODUCT.md#functional-requirements)** · **[How to run](#how-to-run)** · **[How to contribute](#how-to-contribute)** · **[Issues](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues)** · **[Board](https://github.com/orgs/acessibilidade-no-bairro/projects/1)**
 
 </div>
 
