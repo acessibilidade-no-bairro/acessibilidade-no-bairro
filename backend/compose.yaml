@@ -2,8 +2,8 @@ services:
   postgres:
     image: 'postgres:18'
     environment:
-      - 'POSTGRES_DB=acessibilidade'
-      - 'POSTGRES_PASSWORD=somente-local'
-      - 'POSTGRES_USER=acessibilidade'
+      POSTGRES_DB: ${DB_NAME:-accessibility}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-only}
+      POSTGRES_USER: ${DB_USERNAME:-accessibility}
     ports:
-      - '5432'
+      - '${DB_PORT:-5432}:5432'
