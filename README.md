@@ -83,6 +83,8 @@ It has not yet been decided whether the project will be hosted. Topic for the me
 - **Hosted environment:** PostgreSQL on Neon.
 - **Schema:** the same Flyway migrations are applied to both.
 
+To run the back-end with local database settings, copy `backend/.env.example` to `backend/.env` and run the application from the `backend` directory. Docker Compose reads these variables when starting PostgreSQL; the application also accepts `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD` from its environment.
+
 To decide:
 - Will we host during the MVP or just run locally at first?
 - Will the organization's repository be public or private?
@@ -112,40 +114,40 @@ First version, to validate with the team.
 
 ```mermaid
 erDiagram
-    USUARIO ||--o{ LUGAR : cadastra
-    USUARIO ||--o{ AVALIACAO : faz
-    LUGAR ||--o{ AVALIACAO : recebe
-    USUARIO {
+    APP_USER ||--o{ PLACE : creates
+    APP_USER ||--o{ ASSESSMENT : submits
+    PLACE ||--o{ ASSESSMENT : receives
+    APP_USER {
         bigint id PK
-        varchar nome
+        varchar name
         varchar email UK
-        varchar senha_hash
+        varchar password_hash
     }
-    LUGAR {
+    PLACE {
         bigint id PK
-        varchar nome
-        varchar categoria
+        varchar name
+        varchar category
         decimal latitude
         decimal longitude
-        bigint criado_por_id FK
+        bigint created_by_id FK
     }
-    AVALIACAO {
+    ASSESSMENT {
         bigint id PK
-        bigint usuario_id FK
-        bigint lugar_id FK
-        varchar entrada
-        varchar banheiro
-        varchar circulacao
-        varchar comentario "opcional"
-        date data_visita
+        bigint user_id FK
+        bigint place_id FK
+        varchar entrance
+        varchar restroom
+        varchar circulation
+        varchar comment "optional, max 500 characters"
+        date visit_date
     }
 ```
 
 ### Constraints
-- `email` is unique.
-- The pair (`usuario_id`, `lugar_id`) is unique in `AVALIACAO` (RN02).
-- `entrada`, `banheiro`, and `circulacao` only accept `SIM`, `PARCIAL`, `NAO`, or `NAO_SEI` (RN01).
-- All fields are required, except `comentario`.
+- `email` is unique regardless of letter case.
+- The pair (`user_id`, `place_id`) is unique in `ASSESSMENT` (RN02).
+- `entrance`, `restroom`, and `circulation` only accept `YES`, `PARTIAL`, `NO`, or `UNKNOWN` (RN01).
+- All fields are required, except `comment`, which is limited to 500 characters.
 
 ### Decisions
 - **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
