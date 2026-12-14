@@ -58,6 +58,25 @@ References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
 - Comments have at most 500 characters.
 - The visit date cannot be in the future.
 
+## Summary Rule
+
+Decided on 12/14:
+- Every rating, positive or negative, counts towards the place summary.
+- People who have not rated the place (or are not logged in) see the overall estimate.
+- People who rated the place see their own answer instead of the estimate.
+
+**Provisional** calculation, to be confirmed before BE-09:
+- Per criterion: (yes + 0.5 × partial) ÷ (yes + partial + no). "Don't know" is left out.
+- The screen shows "X% of answers" together with the number of answers.
+- No yes, partial or no answers: "no information". Exactly 50%: "opinions are divided".
+
+Example (entrance): 3 yes, 1 partial, 1 no and 1 don't know give 70%, from 5 answers. Ana, who answered "no", sees "no (your rating)".
+
+**TBD** before BE-09:
+- Does the filter use the person's own answer? Suggestion: yes.
+- From which value does a place count as accessible in the filter? Suggestion: above 50%.
+- Does someone who answered "don't know" see that or the estimate? Suggestion: the estimate.
+
 ## Non-Functional Requirements
 
 - **Accessibility:** WCAG 2.2 AA target, with keyboard and screen reader support, adequate contrast, and no state indicated by color alone.
@@ -149,11 +168,11 @@ erDiagram
 ### Decisions
 - **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
 - **Category as text:** the list of categories is still **TBD**.
-- **Place summary calculated, not stored:** avoids stale data. The calculation rule, also used in filtering, is **TBD**.
+- **Place summary calculated, not stored:** avoids stale data. See [Summary Rule](#summary-rule).
 
 ## Next Steps
 
 1. Present the proposal to the team.
 2. Validate requirements and ERD.
 3. Confirm template and required stack with Accelera Dev.
-4. Define roles, front-end division, categories, and summary rule.
+4. Define roles, front-end division, categories, and the open points of the summary rule.
