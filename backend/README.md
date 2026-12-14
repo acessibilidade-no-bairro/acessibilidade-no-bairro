@@ -1,0 +1,57 @@
+# API
+
+REST API of Acessibilidade no Bairro: Java 21, Spring Boot 4 and Maven.
+
+## How to run
+
+With JDK 21 and Docker running:
+
+```bash
+./mvnw spring-boot:run
+```
+
+Docker Compose starts PostgreSQL automatically and the API opens at http://localhost:8080.
+
+For now, Spring Security blocks all routes. The username is `user` and the password appears in the log.
+
+## Checks
+
+```bash
+./mvnw verify
+```
+
+## Error format
+
+Errors handled by the API use `ProblemDetail` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), with the `application/problem+json` content type.
+
+| Field | Content |
+|---|---|
+| `status` | HTTP status code |
+| `title` | Status name |
+| `detail` | Error description |
+| `errors` | Only on validation errors: list with `field` and `message` |
+
+Non-existent resource (404):
+
+```json
+{
+  "status": 404,
+  "title": "Not Found",
+  "detail": "Place not found"
+}
+```
+
+Invalid data (400):
+
+```json
+{
+  "status": 400,
+  "title": "Bad Request",
+  "detail": "Invalid request content.",
+  "errors": [
+    { "field": "name", "message": "must not be blank" }
+  ]
+}
+```
+
+The following do **not** yet follow this format: Spring Security 401 and 403 responses and unexpected errors (500).
