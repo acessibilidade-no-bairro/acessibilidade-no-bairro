@@ -1,208 +1,57 @@
-# Acessibilidade no Bairro
+<div align="center">
 
-> **Draft.** Items marked as **TBD**, **to be confirmed**, or **provisional** may still change. For now, only the front-end home page and the back-end skeleton exist.
+<img src="docs/assets/banner.png" alt="Acessibilidade no Bairro: can you get in and use it? Check before leaving home. A street with three shops: one with a ramp, one with steps and one with a single step." />
 
-## The Problem
+<br />
+<br />
 
-People with disabilities do not know which places are accessible. The practical question is: **"Will I be able to enter and use this place before leaving home?"**
+<img src="https://img.shields.io/badge/Java%2021-3A1245?style=flat-square&logo=openjdk&logoColor=FFC91F" alt="Java 21" />
+<img src="https://img.shields.io/badge/Spring%20Boot%204-3A1245?style=flat-square&logo=springboot&logoColor=FFC91F" alt="Spring Boot 4" />
+<img src="https://img.shields.io/badge/PostgreSQL%2018-3A1245?style=flat-square&logo=postgresql&logoColor=FFC91F" alt="PostgreSQL 18" />
+<img src="https://img.shields.io/badge/React%2019-3A1245?style=flat-square&logo=react&logoColor=FFC91F" alt="React 19" />
+<img src="https://img.shields.io/badge/TypeScript-3A1245?style=flat-square&logo=typescript&logoColor=FFC91F" alt="TypeScript" />
+<img src="https://img.shields.io/badge/Vite-3A1245?style=flat-square&logo=vite&logoColor=FFC91F" alt="Vite" />
 
-**Target audience:** people with reduced mobility and their families.
+**[Product](PRODUCT.md)** · **[How to run](#how-to-run)** · **[How to contribute](#how-to-contribute)** · **[Issues](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues)** · **[Board](https://github.com/orgs/acessibilidade-no-bairro/projects/1)**
 
-## The Proposal
+</div>
 
-A collaborative neighborhood map with ratings for ramps, restrooms, and access. Information is detailed by criterion rather than a single overall score.
+## <img src="frontend/public/identidade/logo/simbolo-fundo-claro.svg" width="24" align="center" alt="" /> What it is
 
-References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
+A collaborative neighborhood map where people rate how accessible a place is: entrance, restroom and interior circulation, each on its own instead of a single score. It answers one question: **"Will I be able to enter and use this place before leaving home?"**
 
-## MVP Scope (30 days)
+It is made for people with reduced mobility and their families.
 
-### In Scope
-- Map and list of places
-- User registration and login
-- Place registration
-- Ratings by criterion
-- Filters by category and criterion
-
-### Out of Scope
-- Photos
-- Accessible routes
-- Native app
-- Moderation panel
-
-## Functional Requirements
-
-| ID | Requirement |
-|---|---|
-| RF01 | View places on the map and in a list, without logging in |
-| RF02 | Create an account and sign in |
-| RF03 | Register a place (name, category, map point) |
-| RF04 | Rate entrance/ramp, restroom, and interior circulation, with a comment |
-| RF05 | View place details, with a summary of ratings |
-| RF06 | Filter by category and criterion |
-| RF07 | Edit or delete your own rating |
-
-## Business Rules
-
-- **RN01:** each criterion accepts **yes**, **partial**, **no**, or **don't know**.
-- **RN02:** each user has at most one rating per place.
-- **RN03:** only authenticated users can register places and submit ratings.
-- **RN04:** only the author can edit or delete their rating.
-- **RN05:** the visit date is displayed, because a place's accessibility can change.
-
-## Non-Functional Requirements
-
-- **Accessibility:** WCAG 2.2 AA target, with keyboard and screen reader support, adequate contrast, and no state indicated by color alone.
-- **Privacy:** do not store what disability a person has. It is health data, a special category under GDPR.
-- **Responsiveness:** work well on mobile devices.
-- **Cost:** use free options only.
-- **Quality:** automated tests, including failure paths.
-
-## Technologies (proposed, to be confirmed)
-
-| Layer | Technology | Reason |
+| Page | What it shows | State |
 |---|---|---|
-| Back-end | Java 21, Spring Boot, Spring Security | Solid foundation for REST API and authentication |
-| Database | PostgreSQL, Flyway | Relational database with versioned schema |
-| Front-end | React, TypeScript | Typing and reusable components |
-| Map | Leaflet, OpenStreetMap | Free and keyless; requires attribution and compliance with the tile usage policy |
-| Tests | JUnit 5, Mockito, Testcontainers | Unit tests and tests against a real PostgreSQL instance |
-| Environment & API | Docker Compose, springdoc (OpenAPI) | Consistent environment for the team and documented contract |
+| `/` | Landing page, with a filter demo | Done, with sample data |
+| `/mapa` | Places on a map and in a list | Under construction |
+| `/entrar` | Sign in | Under construction |
+| `/criar-conta` | Create an account | Under construction |
 
-## Hosting (to be discussed)
+> [!IMPORTANT]
+> The project is being built. The landing page uses **sample data** and does not talk to the API yet.
 
-It has not yet been decided whether the project will be hosted. Topic for the meeting on **Monday, 12/14, at 18:30 (Brasília time)**.
+## What's here
 
-| Part | Initial Option | Free-tier Caveat |
-|---|---|---|
-| Front-end | Vercel | The Hobby plan does not deploy a **private** repository from a GitHub organization (reports in the Vercel community) |
-| Back-end | Render | The service sleeps after 15 minutes of inactivity and takes about 1 minute to wake up |
-| Database | Neon (managed PostgreSQL) | Check current free-tier limits |
+| Folder | What it is | Stack | State |
+|---|---|---|---|
+| [`frontend/`](frontend) | Web app | React, TypeScript, Vite | Landing page |
+| [`backend/`](backend) | REST API | Java, Spring Boot, PostgreSQL | Skeleton and error handling |
+| [`.github/`](.github) | Issue templates and CI | GitHub Actions | Back-end CI only |
 
-### Database
-- **Development:** PostgreSQL in a container, with Docker Compose, identical for the entire team.
-- **Hosted environment:** PostgreSQL on Neon.
-- **Schema:** the same Flyway migrations are applied to both.
+The scope, requirements, data model and open decisions are in **[PRODUCT.md](PRODUCT.md)**.
 
-To decide:
-- Will we host during the MVP or just run locally at first?
-- Will the organization's repository be public or private?
-
-## Team
-
-| Member | Team |
-|---|---|
-| Nicolas ([@AlmeidaSNicolas](https://github.com/AlmeidaSNicolas)) | full stack |
-| [@Gustavomrib](https://github.com/Gustavomrib) | full stack |
-| [@EvertonMateus129](https://github.com/EvertonMateus129) | front-end |
-| [@joaocastro2](https://github.com/joaocastro2) | Back-end |
-
-Each card has a code (`FE`, `BE`, or `GERAL`) and the team tag. Team members pick up cards for their team and general cards; full-stack members pick up any card. New cards use the repository's issue templates.
-
-## Accelera Dev Requirements
-
-| Item | Status |
-|---|---|
-| Template | **To be confirmed** |
-| Required stack | **To be confirmed** |
-| Deliverables and deadlines | No fixed dates. The team is working toward a **1-month** goal |
-
-## Data Model (ERD)
-
-First version, to validate with the team.
-
-```mermaid
-erDiagram
-    APP_USER ||--o{ PLACE : registers
-    APP_USER ||--o{ ASSESSMENT : writes
-    PLACE ||--o{ ASSESSMENT : receives
-    APP_USER {
-        bigint id PK
-        varchar name
-        varchar email UK
-        varchar password_hash
-    }
-    PLACE {
-        bigint id PK
-        varchar name
-        varchar category
-        decimal latitude
-        decimal longitude
-        bigint created_by_id FK
-    }
-    ASSESSMENT {
-        bigint id PK
-        bigint user_id FK
-        bigint place_id FK
-        varchar entrance
-        varchar restroom
-        varchar circulation
-        varchar comment "optional"
-        date visit_date
-    }
-```
-
-### Constraints
-- `email` is unique.
-- The user table is `APP_USER` because `user` is a reserved word in PostgreSQL.
-- The pair (`user_id`, `place_id`) is unique in `ASSESSMENT` (RN02).
-- `entrance`, `restroom`, and `circulation` only accept `YES`, `PARTIAL`, `NO`, or `UNKNOWN` (RN01).
-- All fields are required, except `comment`.
-
-### Decisions
-- **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
-- **Category as text:** the list of categories is still **TBD**.
-- **Place summary calculated, not stored:** avoids stale data. The calculation rule, also used in filtering, is **TBD**.
-
-## API Error Format
-
-Errors handled by the API use `ProblemDetail` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), with the `application/problem+json` content type.
-
-| Field | Content |
-|---|---|
-| `status` | HTTP status code |
-| `title` | Status name |
-| `detail` | Error description |
-| `errors` | Only on validation errors: list with `field` and `message` |
-
-Non-existent resource (404):
-
-```json
-{
-  "status": 404,
-  "title": "Not Found",
-  "detail": "Place not found"
-}
-```
-
-Invalid data (400):
-
-```json
-{
-  "status": 400,
-  "title": "Bad Request",
-  "detail": "Invalid request content.",
-  "errors": [
-    { "field": "name", "message": "must not be blank" }
-  ]
-}
-```
-
-The following do **not** yet follow this format: Spring Security 401 and 403 responses and unexpected errors (500).
-
-## Structure
-
-Monorepo: `frontend/` (React and TypeScript, with Vite) and `backend/` (Java 21 and Spring Boot 4, with Maven).
-
-## How to Run
-
-Clone the repository and enter the project directory:
+## How to run
 
 ```bash
 git clone https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro.git
 cd acessibilidade-no-bairro
 ```
 
-Front-end, with Node 22.22.2+, 24.15+, or 26+:
+### Front-end
+
+Requires Node 22.22.2+, 24.15+, or 26+.
 
 ```bash
 cd frontend
@@ -210,22 +59,40 @@ npm ci
 npm run dev
 ```
 
-The app opens at http://localhost:5173. To check before a PR: `npm test`, `npm run lint`, and `npm run build`.
+The app opens at http://localhost:5173.
 
-Back-end, with JDK 21 and Docker running:
+### API
+
+Requires JDK 21 and Docker running.
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
-Docker Compose starts PostgreSQL automatically and the API opens at http://localhost:8080. For tests: `./mvnw verify`.
+The API opens at http://localhost:8080. Details are in [`backend/README.md`](backend/README.md).
 
-For now, Spring Security blocks all routes. The username is `user` and the password appears in the log.
+## How to contribute
 
-## Next Steps
+Work is split into [issues](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues), tracked on the [board](https://github.com/orgs/acessibilidade-no-bairro/projects/1). Each card has a code (`FE`, `BE`, or `GERAL`) and a team tag.
 
-1. Present the proposal to the team.
-2. Validate requirements and ERD.
-3. Confirm template and required stack with Accelera Dev.
-4. Define roles, front-end division, categories, and summary rule.
+| Team | Members | Takes care of |
+|---|---|---|
+| Full stack | Nicolas ([@AlmeidaSNicolas](https://github.com/AlmeidaSNicolas)), [@Gustavomrib](https://github.com/Gustavomrib) | Any card |
+| Front-end | [@EvertonMateus129](https://github.com/EvertonMateus129) | `FE` and general cards |
+| Back-end | [@joaocastro2](https://github.com/joaocastro2) | `BE` and general cards |
+
+1. Pick a free card, add yourself to **Assignees** and move it to **Em andamento**.
+2. Create one branch for the task and run the [checks](#checks) in the folder you changed.
+3. Open one pull request with `Closes #number` and wait for another person to review it. This is a team agreement: GitHub does not enforce it.
+
+New cards use the repository's issue templates.
+
+### Checks
+
+| Folder | Command | What it does |
+|---|---|---|
+| `frontend/` | `npm test` | Runs the tests |
+| `frontend/` | `npm run lint` | Looks for common mistakes |
+| `frontend/` | `npm run build` | Checks types and builds into `dist/` |
+| `backend/` | `./mvnw verify` | Builds and runs the tests (Docker required) |
