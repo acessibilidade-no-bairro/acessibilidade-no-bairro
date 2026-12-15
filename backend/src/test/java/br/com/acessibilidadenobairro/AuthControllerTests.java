@@ -9,8 +9,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -18,8 +20,10 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -118,6 +122,73 @@ class AuthControllerTests {
 				.andExpect(jsonPath("$.errors[0].field").value("password"))
 				.andExpect(jsonPath("$.errors[0].message").value(
 						"Password is too long. Use at most 72 bytes (accented letters count as 2, emoji as 4)"));
+	}
+
+	@ParameterizedTest
+	@CsvSource({"maria@example.com", "MARIA@Example.com"})
+	void signsInIgnoringTheEmailCase(String email) throws Exception {
+		register("Maria", "maria@example.com", PASSWORD).andExpect(status().isCreated());
+
+		login(email, PASSWORD)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").isNumber())
+				.andExpect(jsonPath("$.name").value("Maria"))
+				.andExpect(jsonPath("$.email").value("maria@example.com"));
+	}
+
+	// Wrong password, unknown email, and a password that only matches in its first 72 bytes:
+	// all get the same answer, so it does not reveal which emails have an account.
+	@ParameterizedTest
+	@CsvSource({
+			"maria@example.com,   wrong-password",
+			"nobody@example.com,  segredo123"
+	})
+	void rejectsAWrongSignInWithTheSameMessage(String email, String password) throws Exception {
+		register("Maria", "maria@example.com", PASSWORD).andExpect(status().isCreated());
+
+		login(email, password)
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.detail").value("Invalid email or password"));
+	}
+
+	@Test
+	void rejectsAPasswordThatOnlyMatchesInItsFirst72Bytes() throws Exception {
+		String password = "a".repeat(72);
+		register("Maria", "maria@example.com", password).andExpect(status().isCreated());
+
+		login("maria@example.com", password + "extra")
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.detail").value("Invalid email or password"));
+	}
+
+	@ParameterizedTest
+	@CsvSource({"'', segredo123, email", "maria@example.com, '', password"})
+	void rejectsBlankSignInFields(String email, String password, String field) throws Exception {
+		login(email, password)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value(field));
+	}
+
+	// Proves the session keeps the login: 404 means the request got past security.
+	@Test
+	void keepsTheUserSignedInThroughTheSession() throws Exception {
+		register("Maria", "maria@example.com", PASSWORD).andExpect(status().isCreated());
+
+		MvcResult result = login("maria@example.com", PASSWORD).andExpect(status().isOk()).andReturn();
+		MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+		assertNotNull(session);
+
+		mockMvc.perform(get("/api/anything").session(session))
+				.andExpect(status().isNotFound());
+		mockMvc.perform(get("/api/anything"))
+				.andExpect(status().isUnauthorized());
+	}
+
+	private ResultActions login(String email, String password) throws Exception {
+		return mockMvc.perform(post("/api/auth/login")
+				.with(csrf())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json(Map.of("email", email, "password", password))));
 	}
 
 	private ResultActions register(String name, String email, String password) throws Exception {

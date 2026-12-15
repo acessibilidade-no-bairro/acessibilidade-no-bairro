@@ -37,4 +37,11 @@ public class AuthService {
             throw new ConflictException(EMAIL_IN_USE);
         }
     }
+
+    @Transactional(readOnly = true)
+    public UserResponse findUser(String email) {
+        return repository.findByEmail(email)
+                .map(UserResponse::from)
+                .orElseThrow();
+    }
 }
