@@ -93,7 +93,6 @@ class SecurityConfigTests {
 				.andExpect(jsonPath("$.detail").value("You don't have permission"));
 	}
 
-	// Uses the real server: MockMvc adds UTF-8 to JSON responses by itself, Tomcat does not.
 	@ParameterizedTest
 	@CsvSource({"GET, /api/anything, 401", "POST, /api/places, 403"})
 	void declaresUtf8OnSecurityErrors(String method, String path, int expectedStatus) throws Exception {
@@ -116,9 +115,6 @@ class SecurityConfigTests {
 				.andExpect(status().isNotFound());
 	}
 
-	// Same steps the front-end takes: read the cookie, send it back as a header.
-	// The csrf() helper used above swaps the token repository of the shared context,
-	// so this test needs a fresh one to see the real cookie.
 	@Test
 	@DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
 	void acceptsTheCsrfTokenSentBackByASinglePageApp() throws Exception {
@@ -128,7 +124,6 @@ class SecurityConfigTests {
 		assertNotNull(token);
 		assertFalse(token.isHttpOnly(), "JavaScript must be able to read the token");
 
-		// 401 and not 403: the request passed the CSRF check and only lacks a login.
 		mockMvc.perform(post("/api/places")
 						.cookie(token)
 						.header("X-XSRF-TOKEN", token.getValue()))

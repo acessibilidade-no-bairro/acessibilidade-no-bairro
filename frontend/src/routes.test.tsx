@@ -5,7 +5,7 @@ import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { routes } from './routes'
 
 beforeAll(() => {
-  vi.stubGlobal('scrollTo', () => {}) // jsdom does not implement scrolling
+  vi.stubGlobal('scrollTo', () => {})
 })
 afterEach(cleanup)
 

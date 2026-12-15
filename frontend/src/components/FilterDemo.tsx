@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { answers, criteria, icon, type Answer, type Criterion } from '../assessment'
 
-// Fictional places: they only exist to demonstrate the filter on the home page
 const places: { name: string; position: { left: string; top: string }; assessment: Record<Criterion, Answer> }[] = [
   { name: 'Padaria da Esquina', position: { left: '30%', top: '58%' }, assessment: { 'entrada-rampa': 'sim', banheiro: 'parcial', circulacao: 'sim' } },
   { name: 'Livraria do Largo', position: { left: '64%', top: '36%' }, assessment: { 'entrada-rampa': 'parcial', banheiro: 'nao', circulacao: 'sim' } },

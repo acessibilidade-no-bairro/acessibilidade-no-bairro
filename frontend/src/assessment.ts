@@ -1,4 +1,3 @@
-// RN01: each criterion accepts only these four answers
 export const answers = {
   sim: 'Sim',
   parcial: 'Parcial',
