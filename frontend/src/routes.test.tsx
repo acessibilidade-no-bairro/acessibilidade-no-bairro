@@ -35,6 +35,17 @@ test('the "Ver o mapa" button leads to the map page', async () => {
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mapa')
 })
 
+test('the header leads to the sign up form, and it leads to the sign in form', async () => {
+  renderAt('/')
+  await userEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Criar conta' }))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Criar conta')
+  expect(screen.getByLabelText('Nome')).toBeTruthy()
+
+  await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Entrar')
+  expect(screen.getByLabelText('Senha')).toBeTruthy()
+})
+
 test('unknown address shows the not found page', () => {
   renderAt('/does-not-exist')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Página não encontrada')
