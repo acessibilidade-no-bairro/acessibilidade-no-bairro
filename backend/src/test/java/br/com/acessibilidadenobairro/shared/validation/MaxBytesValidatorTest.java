@@ -44,7 +44,6 @@ class MaxBytesValidatorTest {
         assertEquals(1, validator.validate(new Sample("a".repeat(73))).size());
     }
 
-    // 37 characters, but "ç" takes 2 bytes in UTF-8: 74 bytes.
     @Test
     void countsBytesNotCharacters() {
         assertEquals(1, validator.validate(new Sample("ç".repeat(37))).size());

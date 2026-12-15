@@ -28,8 +28,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Same context setup as SecurityConfigTests, so Spring reuses it (and its database container).
-// @Transactional rolls back each test: MockMvc runs the request in the test's own thread.
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
@@ -113,7 +111,6 @@ class AuthControllerTests {
 		register("Maria", "maria@example.com", "a".repeat(72)).andExpect(status().isCreated());
 	}
 
-	// 73 bytes, and 37 "ç" (37 characters but 74 bytes): BCrypt would fail with a 500.
 	@ParameterizedTest
 	@CsvSource({"a, 73", "ç, 37"})
 	void rejectsAPasswordLongerThan72Bytes(String letter, int times) throws Exception {
@@ -136,8 +133,6 @@ class AuthControllerTests {
 				.andExpect(jsonPath("$.email").value("maria@example.com"));
 	}
 
-	// Wrong password, unknown email, and a password that only matches in its first 72 bytes:
-	// all get the same answer, so it does not reveal which emails have an account.
 	@ParameterizedTest
 	@CsvSource({
 			"maria@example.com,   wrong-password",
@@ -156,7 +151,7 @@ class AuthControllerTests {
 		String password = "a".repeat(72);
 		register("Maria", "maria@example.com", password).andExpect(status().isCreated());
 
-		login("maria@example.com", password + "extra")
+		login("maria@example.com", password + "x")
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.detail").value("Invalid email or password"));
 	}
@@ -169,7 +164,6 @@ class AuthControllerTests {
 				.andExpect(jsonPath("$.errors[0].field").value(field));
 	}
 
-	// Proves the session keeps the login: 404 means the request got past security.
 	@Test
 	void keepsTheUserSignedInThroughTheSession() throws Exception {
 		register("Maria", "maria@example.com", PASSWORD).andExpect(status().isCreated());
@@ -182,6 +176,58 @@ class AuthControllerTests {
 				.andExpect(status().isNotFound());
 		mockMvc.perform(get("/api/anything"))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void acceptsANameWith100AndAnEmailWith254Characters() throws Exception {
+		register("n".repeat(100), emailWithLength(254), PASSWORD).andExpect(status().isCreated());
+	}
+
+	@Test
+	void rejectsANameWith101Characters() throws Exception {
+		register("n".repeat(101), "maria@example.com", PASSWORD)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].field").value("name"));
+	}
+
+	@Test
+	void rejectsAnEmailWith255Characters() throws Exception {
+		register("Maria", emailWithLength(255), PASSWORD)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].field").value("email"));
+	}
+
+	@Test
+	void changesTheSessionIdOnSignIn() throws Exception {
+		register("Maria", "maria@example.com", PASSWORD).andExpect(status().isCreated());
+		MockHttpSession session = new MockHttpSession();
+		String idBeforeSignIn = session.getId();
+
+		mockMvc.perform(post("/api/auth/login")
+						.session(session)
+						.with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(json(Map.of("email", "maria@example.com", "password", PASSWORD))))
+				.andExpect(status().isOk());
+
+		assertNotEquals(idBeforeSignIn, session.getId());
+	}
+
+	private static String emailWithLength(int length) {
+		StringBuilder domain = new StringBuilder();
+		int remaining = length - 65;
+		while (remaining > 0) {
+			if (!domain.isEmpty()) {
+				domain.append('.');
+				remaining--;
+			}
+			int label = Math.min(63, remaining);
+			domain.append("b".repeat(label));
+			remaining -= label;
+		}
+		return "a".repeat(64) + "@" + domain;
 	}
 
 	private ResultActions login(String email, String password) throws Exception {
