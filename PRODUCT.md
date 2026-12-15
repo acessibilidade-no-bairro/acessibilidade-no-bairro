@@ -58,6 +58,23 @@ References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
 - Comments have at most 500 characters.
 - The visit date cannot be in the future.
 
+## Place Categories
+
+Decided on 12/15. A place has exactly one category, and the API only accepts these values (the constant is what is stored and sent; the label is for the screen):
+
+| Value | Label | Examples |
+|---|---|---|
+| `FOOD_AND_DRINK` | Food and drink | restaurant, cafe, bar, bakery |
+| `HEALTH` | Health | hospital, health center, pharmacy, clinic |
+| `EDUCATION` | Education | school, university, library |
+| `SHOPPING` | Shopping | grocery store, shop, mall |
+| `PUBLIC_SERVICES` | Public services | city hall, bank, post office, police station |
+| `CULTURE_AND_LEISURE` | Culture and leisure | cinema, museum, square, park, gym |
+| `TRANSPORT` | Transport | station, bus stop, bus terminal |
+| `OTHER` | Other | a place that fits none of the above |
+
+Renaming a value breaks the places already saved with it, so the list stays closed once real places exist. Adding a value is safe.
+
 ## Summary Rule
 
 Decided on 12/14:
@@ -167,7 +184,7 @@ erDiagram
 
 ### Decisions
 - **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
-- **Category as text:** the list of categories is still **TBD**.
+- **Category as text:** the column is text, and the API accepts only the closed list in [Place Categories](#place-categories).
 - **Place summary calculated, not stored:** avoids stale data. See [Summary Rule](#summary-rule).
 
 ## Next Steps
@@ -175,4 +192,4 @@ erDiagram
 1. Present the proposal to the team.
 2. Validate requirements and ERD.
 3. Confirm template and required stack with Accelera Dev.
-4. Define roles, front-end division, categories, and the open points of the summary rule.
+4. Define roles, front-end division, and the open points of the summary rule.
