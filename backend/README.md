@@ -92,6 +92,27 @@ curl -i -b cookies.txt -H "X-XSRF-TOKEN: $TOKEN" -X POST http://localhost:8080/a
 # 401: the CSRF check passed, only the login is missing
 ```
 
+### Places: `GET /api/places` (planned contract)
+
+Not built yet. This is the single contract for BE-07, BE-16, BE-17 and BE-10, so each card does not invent its own. Public, no login. Every parameter is optional, and they combine with AND.
+
+| Parameter | Meaning | Card |
+|---|---|---|
+| none | All places, up to the cap below | BE-07 |
+| `north`, `south`, `east`, `west` | Visible area. All four or none | BE-16 |
+| `q` | Part of the place name, ignoring case and accents | BE-17 |
+| `category` | One value of the closed list in `PRODUCT.md` | BE-10 |
+| criterion filters | Defined in BE-10, after the decision in GERAL-09 | BE-10 |
+
+| Case | Status |
+|---|---|
+| List, even when empty (`[]`) | `200` with `id`, `name`, `category`, `latitude`, `longitude` per place |
+| Only some of the four area values, a value out of range, `north` below `south` | `400` with `errors` |
+| Unknown `category`, blank or too long `q` | `400` with `errors` |
+| More places than the cap | The cap is applied, and the cap is documented here when BE-16 sets it |
+
+The list returns only place data. The rating summary comes from the place detail (BE-09).
+
 ### Before hosting
 
 Swagger is public in every environment. Decide whether to turn it off in production.
