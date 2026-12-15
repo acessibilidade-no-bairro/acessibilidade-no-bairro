@@ -22,18 +22,15 @@ public class AuthService {
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
-        // Locale.ROOT: on a Turkish machine, "I".toLowerCase() would give a dotless ı.
         String email = request.email().toLowerCase(Locale.ROOT);
         if (repository.findByEmail(email).isPresent()) {
             throw new ConflictException(EMAIL_IN_USE);
         }
         String hash = passwordEncoder.encode(request.password());
         try {
-            // saveAndFlush runs the INSERT here, so a unique index violation lands in this catch.
             AppUser user = repository.saveAndFlush(new AppUser(request.name(), email, hash));
             return UserResponse.from(user);
         } catch (DataIntegrityViolationException e) {
-            // Two sign ups with the same email at the same time: the database index stops the second one.
             throw new ConflictException(EMAIL_IN_USE);
         }
     }

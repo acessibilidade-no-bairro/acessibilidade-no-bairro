@@ -10,7 +10,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-// No @Data: its toString would print the password hash in logs.
 @Entity
 @Table(name = "app_user")
 @Getter

@@ -9,8 +9,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-// Tells Spring Security how to find a user: by email, ignoring case.
-// Having this bean also stops Spring Boot from creating its default user and printing a generated password.
 @Service
 @RequiredArgsConstructor
 public class AppUserDetailsService implements UserDetailsService {
