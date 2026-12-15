@@ -34,10 +34,32 @@ The configuration is in `shared/security/SecurityConfig.java`.
 
 A new route is protected by default. To make it public, add it to `SecurityConfig` with its HTTP method, and add a test to `SecurityConfigTests`.
 
-The table says what security allows. The `/api` routes above do not exist yet.
+The table says what security allows. Of the `/api` routes above, only sign up and sign in exist so far.
 
-> [!NOTE]
-> There is no way to log in yet: sign up and sign in come with [BE-05](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues/16). Until then, protected routes always answer 401. Spring still prints a generated password in the log, but nothing uses it.
+### Sign up and sign in
+
+Both need the CSRF header (below).
+
+`POST /api/auth/register` with `{ "name", "email", "password" }`:
+
+| Case | Status |
+|---|---|
+| Account created | `201` with `{ "id", "name", "email" }` |
+| Invalid field: bad email, password under 8 characters or over 72 bytes, blank name | `400` with `errors` |
+| Email already in use, in any letter case | `409` "This email is already in use" |
+
+`POST /api/auth/login` with `{ "email", "password" }`:
+
+| Case | Status |
+|---|---|
+| Signed in | `200` with `{ "id", "name", "email" }` and the `JSESSIONID` session cookie |
+| Blank field | `400` with `errors` |
+| Unknown email or wrong password | `401` "Invalid email or password", the same for both |
+
+- The email is stored in lower case, and is unique ignoring case.
+- The password is stored only as a BCrypt hash. BCrypt reads at most 72 bytes, so longer passwords are refused. Accented letters take 2 bytes, emoji 4.
+- Sign up does not sign in: the front-end calls `register`, then `login`.
+- Sign up tells whether an email is already in use. Hiding it would need email confirmation, which is out of the MVP.
 
 ### Why session and cookie, not token
 
