@@ -51,8 +51,6 @@ class SecurityConfigTests {
 				.andExpect(status().isOk());
 	}
 
-	// Only the security answer is checked here: the auth routes answer 400 to an empty body,
-	// and their behavior is covered by AuthControllerTests.
 	@ParameterizedTest
 	@CsvSource({
 			"GET, /api/places",

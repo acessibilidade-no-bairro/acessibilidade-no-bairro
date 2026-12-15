@@ -31,15 +31,11 @@ public class SecurityConfig {
         }).csrf(csrf -> csrf.spa()).build();
     }
 
-    // BCrypt on purpose, not DelegatingPasswordEncoder: the 72-byte password limit is a BCrypt rule,
-    // so keeping the algorithm explicit keeps that rule easy to follow.
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // Used by the sign in controller. DaoAuthenticationProvider compares the password with the hash and,
-    // when the email does not exist, still hashes a fake password, so timing does not reveal which emails exist.
     @Bean
     AuthenticationManager authenticationManager(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);

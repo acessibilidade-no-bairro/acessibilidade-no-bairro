@@ -41,21 +41,16 @@ public class AuthController {
         return authService.register(body);
     }
 
-    // Follows "Storing the Authentication manually" from the Spring Security session management docs.
-    // A JSON controller instead of formLogin(), which expects a form and answers with a redirect.
     @PostMapping("/login")
     public UserResponse login(@Valid @RequestBody LoginRequest body,
                               HttpServletRequest request, HttpServletResponse response) {
-        // BCrypt only reads the first 72 bytes: without this, "72 bytes + anything" would also sign in.
         if (body.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
             throw new BadCredentialsException("Password longer than BCrypt reads");
         }
 
-        // Unknown email and wrong password both end in BadCredentialsException, in about the same time.
         Authentication authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
 
-        // Session fixation: a session id planted before the sign in becomes useless.
         if (request.getSession(false) != null) {
             request.changeSessionId();
         }
@@ -63,8 +58,6 @@ public class AuthController {
         SecurityContext context = securityContextHolderStrategy.createEmptyContext();
         context.setAuthentication(authentication);
         securityContextHolderStrategy.setContext(context);
-        // Since Spring Security 6 the context is not saved in the session by itself.
-        // Without this line, the next request would be anonymous again.
         securityContextRepository.saveContext(context, request, response);
 
         return authService.findUser(authentication.getName());

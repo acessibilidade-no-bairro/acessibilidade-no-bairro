@@ -1,4 +1,6 @@
 spring:
+  web:
+    locale: en
   application:
     name: acessibilidade-no-bairro
   datasource:
