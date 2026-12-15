@@ -4,6 +4,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -23,5 +25,12 @@ public class SecurityConfig {
 
             exceptionConfig.accessDeniedHandler(problemDetailAccessDeniedHandler);
         }).csrf(csrf -> csrf.spa()).build();
+    }
+
+    // BCrypt on purpose, not DelegatingPasswordEncoder: the 72-byte password limit is a BCrypt rule,
+    // so keeping the algorithm explicit keeps that rule easy to follow.
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
