@@ -94,7 +94,7 @@ curl -i -b cookies.txt -H "X-XSRF-TOKEN: $TOKEN" -X POST http://localhost:8080/a
 
 ### Places: `GET /api/places` (planned contract)
 
-Not built yet. This is the single contract for BE-07, BE-16, BE-17 and BE-10, so each card does not invent its own. Public, no login. Every parameter is optional, and they combine with AND.
+BE-07 builds the list without parameters (see "List places"); the parameters are not built yet. This is the single contract for BE-07, BE-16, BE-17 and BE-10, so each card does not invent its own. Public, no login. Every parameter is optional, and they combine with AND.
 
 | Parameter | Meaning | Card |
 |---|---|---|
@@ -109,7 +109,7 @@ Not built yet. This is the single contract for BE-07, BE-16, BE-17 and BE-10, so
 | List, even when empty (`[]`) | `200` with `id`, `name`, `category`, `latitude`, `longitude` per place |
 | Only some of the four area values, a value out of range, `north` below `south` | `400` with `errors` |
 | Unknown `category`, blank or too long `q` | `400` with `errors` |
-| More places than the cap | The cap is applied, and the cap is documented here when BE-16 sets it |
+| More places than the cap | At most 500 places (set in BE-07). BE-16 reviews this and documents any change here |
 
 The list returns only place data. The rating summary comes from the place detail (BE-09).
 
