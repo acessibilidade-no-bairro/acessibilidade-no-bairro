@@ -35,7 +35,7 @@ References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
 |---|---|
 | RF01 | View places on the map and in a list, without logging in |
 | RF02 | Create an account and sign in |
-| RF03 | Register a place (name, category, map point) |
+| RF03 | Register a place (name, category, map point). The person chooses the point by address search or map click and never types coordinates |
 | RF04 | Rate entrance/ramp, restroom, and interior circulation, with a comment |
 | RF05 | View place details, with a summary of ratings |
 | RF06 | Filter by category and criterion |
@@ -56,7 +56,7 @@ References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
 - Email is unique, ignoring upper and lower case.
 - Passwords have at least 8 characters. One too long for the hashing algorithm is rejected with a clear error.
 - Comments have at most 500 characters.
-- The visit date cannot be in the future.
+- The visit date cannot be in the future. The screen sends the date of the person's own day, and the server accepts up to one day ahead of its own date, so people ahead of UTC are not refused on their own "today". A visit date before 2000-01-01 is refused.
 
 ## Place Categories
 
