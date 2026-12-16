@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class PlaceService {
@@ -22,5 +24,13 @@ public class PlaceService {
         Place saved = repository.save(place);
 
         return PlaceResponse.from(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PlaceResponse> listAllPlaces(){
+
+        List<PlaceResponse> frommed = repository.findTop500ByOrderById().stream().map(PlaceResponse::from).toList();
+
+        return frommed;
     }
 }

@@ -34,7 +34,7 @@ The configuration is in `shared/security/SecurityConfig.java`.
 
 A new route is protected by default. To make it public, add it to `SecurityConfig` with its HTTP method, and add a test to `SecurityConfigTests`.
 
-The table says what security allows. Of the `/api` routes above, only sign up and sign in exist so far.
+The table says what security allows. Of the `/api` routes above, sign up, sign in and the place list exist so far. Registering a place (`POST /api/places`) also exists and needs login.
 
 ### Sign up and sign in
 
@@ -60,6 +60,18 @@ Both need the CSRF header (below).
 - The password is stored only as a BCrypt hash. BCrypt reads at most 72 bytes, so longer passwords are refused. Accented letters take 2 bytes, emoji 4.
 - Sign up does not sign in: the front-end calls `register`, then `login`.
 - Sign up tells whether an email is already in use. Hiding it would need email confirmation, which is out of the MVP.
+
+### List places
+
+`GET /api/places`, without login and without parameters.
+
+| Case | Status |
+|---|---|
+| Places registered | `200` with `id`, `name`, `category`, `latitude` and `longitude` of each one |
+| No place yet | `200` with `[]` |
+
+- The list is ordered by `id` and returns at most **500** places, the oldest ones. Places beyond that are not returned: filtering by visible area ([BE-16](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues/61)) is what solves it.
+- It shows only place data, never who registered it.
 
 ### Why session and cookie, not token
 
