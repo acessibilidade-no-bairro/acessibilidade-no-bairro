@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -196,6 +197,47 @@ class   PlaceControllerTests {
 				.andExpect(status().isBadRequest());
 
 		assertEquals(0, countPlaces());
+	}
+
+	@Test
+	void listsNoPlacesAsAnEmptyListWithoutSignIn() throws Exception {
+		mockMvc.perform(get("/api/places"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").isArray())
+				.andExpect(jsonPath("$").isEmpty());
+	}
+
+	@Test
+	void listsPlacesInTheOrderTheyWereRegisteredWithoutShowingTheAuthor() throws Exception {
+		create(place("Padaria Central", "FOOD_AND_DRINK", 43.41, -3.44)).andExpect(status().isCreated());
+		create(place("Biblioteca", "EDUCATION", 43.42, -3.45)).andExpect(status().isCreated());
+
+		mockMvc.perform(get("/api/places"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].id").isNumber())
+				.andExpect(jsonPath("$[0].name").value("Padaria Central"))
+				.andExpect(jsonPath("$[0].category").value("FOOD_AND_DRINK"))
+				.andExpect(jsonPath("$[0].latitude").value(43.41))
+				.andExpect(jsonPath("$[0].longitude").value(-3.44))
+				.andExpect(jsonPath("$[1].name").value("Biblioteca"))
+				.andExpect(jsonPath("$[0].createdBy").doesNotExist())
+				.andExpect(jsonPath("$[0].createdById").doesNotExist())
+				.andExpect(jsonPath("$[0].email").doesNotExist());
+	}
+
+	@Test
+	void listsAtMost500PlacesKeepingTheOldestOnes() throws Exception {
+		jdbcTemplate.update("""
+				INSERT INTO place (name, category, latitude, longitude, created_by_id)
+				SELECT 'Lugar ' || n, 'OTHER', 43.41, -3.44, ? FROM generate_series(1, 501) AS n ORDER BY n
+				""", userId(EMAIL));
+
+		mockMvc.perform(get("/api/places"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(500))
+				.andExpect(jsonPath("$[0].name").value("Lugar 1"))
+				.andExpect(jsonPath("$[499].name").value("Lugar 500"));
 	}
 
 	private MockHttpSession signInAs(String name, String email) throws Exception {
