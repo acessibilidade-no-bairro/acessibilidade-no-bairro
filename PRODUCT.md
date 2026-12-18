@@ -82,17 +82,17 @@ Decided on 12/14:
 - People who have not rated the place (or are not logged in) see the overall estimate.
 - People who rated the place see their own answer instead of the estimate.
 
-**Provisional** calculation, to be confirmed before BE-09:
+Calculation, confirmed on 12/18:
 - Per criterion: (yes + 0.5 × partial) ÷ (yes + partial + no). "Don't know" is left out.
 - The screen shows "X% of answers" together with the number of answers.
-- No yes, partial or no answers: "no information". Exactly 50%: "opinions are divided".
+- No yes, partial or no answers: "no information" (the API returns the answer count and a null percentage; the front end writes the message). Exactly 50%: "opinions are divided".
 
 Example (entrance): 3 yes, 1 partial, 1 no and 1 don't know give 70%, from 5 answers. Ana, who answered "no", sees "no (your rating)".
 
-**TBD** before BE-09:
-- Does the filter use the person's own answer? Suggestion: yes.
-- From which value does a place count as accessible in the filter? Suggestion: above 50%.
-- Does someone who answered "don't know" see that or the estimate? Suggestion: the estimate.
+Decided on 12/18:
+- The filter uses the person's own answer.
+- A place counts as accessible in the filter only above 50%. Exactly 50% is "opinions are divided" and does not count.
+- Someone who answered "don't know" sees the estimate. The front end may add a note such as "you answered don't know".
 
 ## Non-Functional Requirements
 
