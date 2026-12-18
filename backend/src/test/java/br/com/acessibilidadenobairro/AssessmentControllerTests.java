@@ -112,7 +112,9 @@ class AssessmentControllerTests {
 
 	@Test
 	void answersNotFoundForAPlaceThatDoesNotExist() throws Exception {
-		assess(session, 999999L, validBody()).andExpect(status().isNotFound());
+		assess(session, 999999L, validBody())
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.detail").value("Place not found"));
 
 		assertEquals(0, countAssessments());
 	}
@@ -132,7 +134,48 @@ class AssessmentControllerTests {
 	@MethodSource("rejectedDates")
 	void rejectsVisitDatesOutsideTheLimits(LocalDate date) throws Exception {
 		assess(session, placeId, bodyWith("visitDate", date.toString()))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].field").value("visitDate"));
+
+		assertEquals(0, countAssessments());
+	}
+
+	@Test
+	void rejectsACommentWithTheNullCharacter() throws Exception {
+		assess(session, placeId, bodyWith("comment", "Rampa\u0000"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].field").value("comment"));
+
+		assertEquals(0, countAssessments());
+	}
+
+	@Test
+	void acceptsACommentWithSeveralLines() throws Exception {
+		assess(session, placeId, bodyWith("comment", "Rampa na porta\nBanheiro apertado"))
+				.andExpect(status().isCreated());
+	}
+
+	@Test
+	void answersInEnglishWhateverTheBrowserLanguage() throws Exception {
+		mockMvc.perform(post("/api/places/{placeId}/assessments", placeId)
+						.session(session)
+						.with(csrf())
+						.header("Accept-Language", "pt-BR")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(jsonMapper.writeValueAsString(bodyWith("entrance", null))))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].message").value("must not be null"));
+	}
+
+	@Test
+	void rejectsAnAssessmentWithoutCsrfToken() throws Exception {
+		mockMvc.perform(post("/api/places/{placeId}/assessments", placeId)
+						.session(session)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(jsonMapper.writeValueAsString(validBody())))
+				.andExpect(status().isForbidden());
 
 		assertEquals(0, countAssessments());
 	}

@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -181,7 +182,28 @@ class   PlaceControllerTests {
 				Arguments.of(place(null, "OTHER", 0.0, 0.0), "name"),
 				Arguments.of(place("", "OTHER", 0.0, 0.0), "name"),
 				Arguments.of(place("   ", "OTHER", 0.0, 0.0), "name"),
-				Arguments.of(place("n".repeat(151), "OTHER", 0.0, 0.0), "name"));
+				Arguments.of(place("n".repeat(151), "OTHER", 0.0, 0.0), "name"),
+				Arguments.of(place("Padaria\u0000", "OTHER", 0.0, 0.0), "name"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"latitude", "longitude"})
+	void rejectsCoordinatesWithTooManyDecimals(String field) throws Exception {
+		Map<String, Object> body = place("Lugar", "OTHER", 43.41, -3.44);
+		body.put(field, "1e-20000");
+
+		create(body)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].field").value(field));
+
+		assertEquals(0, countPlaces());
+	}
+
+	@Test
+	void acceptsTheDecimalsThatABrowserSends() throws Exception {
+		create(place("Lugar", "OTHER", 43.412345678901234, -3.4412345678901234))
+				.andExpect(status().isCreated());
 	}
 
 	@Test
