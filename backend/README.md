@@ -56,4 +56,14 @@ Invalid data (400):
 }
 ```
 
-The following do **not** yet follow this format: Spring Security 401 and 403 responses and unexpected errors (500).
+Unexpected error (500):
+
+```json
+{
+  "status": 500,
+  "title": "Internal Server Error",
+  "detail": "An unexpected error occurred."
+}
+```
+
+Unexpected errors use a generic detail and do not expose internal exception information. Spring Security 401 and 403 responses do **not** yet follow this format.
