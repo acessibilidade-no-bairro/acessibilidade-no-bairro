@@ -46,7 +46,7 @@ The configuration is in `shared/security/SecurityConfig.java`.
 
 A new route is protected by default. To make it public, add it to `SecurityConfig` with its HTTP method, and add a test to `SecurityConfigTests`.
 
-The table says what security allows. Of the `/api` routes above, sign up, sign in and the place list exist so far. Registering a place (`POST /api/places`) and assessing it (`POST /api/places/{placeId}/assessments`) also exist and need login.
+The table says what security allows. Of the `/api` routes above, sign up, sign in, the place list and the place detail exist so far. Registering a place (`POST /api/places`) and assessing it (`POST /api/places/{placeId}/assessments`) also exist and need login.
 
 ### Sign up and sign in
 
@@ -113,6 +113,47 @@ Both need the CSRF header (below).
 
 The author is always the signed in user and is never returned.
 
+### Place detail
+
+`GET /api/places/{id}`, without login and without parameters.
+
+| Case | Status |
+|---|---|
+| Place exists | `200` with the place, its summary and its latest assessments (below) |
+| Place does not exist | `404` "Place not found" |
+
+```json
+{
+  "id": 1,
+  "name": "Padaria Central",
+  "category": "OTHER",
+  "latitude": 43.41,
+  "longitude": -3.44,
+  "summary": {
+    "entrance": { "answers": 5, "percentage": 70.0 },
+    "restroom": { "answers": 0, "percentage": null },
+    "circulation": { "answers": 5, "percentage": 0.0 }
+  },
+  "assessments": [
+    {
+      "id": 12,
+      "entrance": "YES",
+      "restroom": "PARTIAL",
+      "circulation": "UNKNOWN",
+      "comment": "Rampa na porta",
+      "visitDate": "2026-12-17",
+      "mine": false
+    }
+  ]
+}
+```
+
+- **Summary:** calculated, not stored, per criterion, from **all** the assessments of the place, even when the list below is cut (55 assessments give `"answers": 55`). `UNKNOWN` is left out of the count. The rule is in `PRODUCT.md` ("Summary Rule").
+- **`percentage`:** `(YES + 0.5 × PARTIAL) ÷ (YES + PARTIAL + NO) × 100`. It is `null` when nobody answered `YES`, `PARTIAL` or `NO`, and then `answers` is `0`. The front end writes the message for that case. `0.0` is different from `null`: everybody answered `NO`.
+- **`assessments`:** at most **50**, from the most recent visit to the oldest (same date: the newest assessment first). Assessments beyond the 50th are not returned.
+- **`mine`:** `true` only for the assessment of the signed in user. Without login, or when the user did not assess the place, every item has `false`. The cap can leave the user's own assessment out of the list.
+- It never returns who assessed the place, nor who registered it.
+
 ### Why session and cookie, not token
 
 We use a **server session**, identified by a cookie.
@@ -165,7 +206,7 @@ BE-07 builds the list without parameters (see "List places"); the parameters are
 | Unknown `category`, blank or too long `q` | `400` with `errors` |
 | More places than the cap | At most 500 places (set in BE-07). BE-16 reviews this and documents any change here |
 
-The list returns only place data. The rating summary comes from the place detail (BE-09).
+The list returns only place data. The rating summary comes from the place detail (see "Place detail").
 
 ### Before hosting
 

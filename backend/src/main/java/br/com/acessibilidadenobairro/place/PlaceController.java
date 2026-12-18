@@ -25,4 +25,17 @@ public class PlaceController {
     public List<PlaceResponse> listAllPlaces(){
         return placeService.listAllPlaces();
     }
+
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public PlaceDetailResponse getDetail(@PathVariable Long id, Authentication authentication){
+        String email = null;
+
+        if (authentication != null){
+            email = authentication.getName();
+        }
+        return placeService.getDetail(id, email);
+
+    }
+
 }
