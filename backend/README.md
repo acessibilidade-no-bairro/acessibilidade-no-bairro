@@ -223,4 +223,14 @@ No permission, or missing CSRF token (403):
 
 Security errors are written by the classes in `shared/security`, because they happen in a filter, before `GlobalExceptionHandler`.
 
-Unexpected errors (500) do **not** follow this format yet.
+Unexpected error (500):
+
+```json
+{
+  "status": 500,
+  "title": "Internal Server Error",
+  "detail": "An unexpected error occurred."
+}
+```
+
+Unexpected errors use a generic detail and do not expose internal exception information.
