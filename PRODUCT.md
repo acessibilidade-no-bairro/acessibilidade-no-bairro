@@ -1,6 +1,6 @@
 # Product
 
-> **Draft.** Items marked as **TBD**, **to be confirmed**, or **provisional** may still change. For now, only the front-end home page and the back-end skeleton exist.
+> **Draft.** Items marked as **TBD** or **to be confirmed** may still change. State on 12/19: the API has sign up, sign in, places (register, list, detail with summary) and assessments (create). The front end has the home page, the map list, sign in and sign up. Editing and deleting assessments, filters and search are not built yet.
 
 ## The Problem
 
@@ -94,6 +94,10 @@ Decided on 12/18:
 - A place counts as accessible in the filter only above 50%. Exactly 50% is "opinions are divided" and does not count.
 - Someone who answered "don't know" sees the estimate. The front end may add a note such as "you answered don't know".
 
+Decided on 12/19:
+- The place detail lists at most **50** assessments, on purpose, so the screen does not show too much information. The summary still counts all of them.
+- Because of the cap, someone whose assessment is older than the 50 newest sees the estimate instead of their own answer. The team accepted this for the MVP.
+
 ## Non-Functional Requirements
 
 - **Accessibility:** WCAG 2.2 AA target, with keyboard and screen reader support, adequate contrast, and no state indicated by color alone.
@@ -102,7 +106,9 @@ Decided on 12/18:
 - **Cost:** use free options only.
 - **Quality:** automated tests, including failure paths.
 
-## Technologies (proposed, to be confirmed)
+## Technologies
+
+The back end uses Java 21 and Spring Boot 4.2.0. The map library (Leaflet) is chosen but not installed yet.
 
 | Layer | Technology | Reason |
 |---|---|---|
@@ -113,9 +119,9 @@ Decided on 12/18:
 | Tests | JUnit 5, Mockito, Testcontainers | Unit tests and tests against a real PostgreSQL instance |
 | Environment & API | Docker Compose, springdoc (OpenAPI) | Consistent environment for the team and documented contract |
 
-## Hosting (to be discussed)
+## Hosting
 
-It has not yet been decided whether the project will be hosted. Topic for the meeting on **Monday, 12/14, at 18:30 (Brasília time)**.
+Decided on 12/15 (GERAL-06): for now the project only runs locally. After the project is finished, the team may evaluate sharing a VPS or similar. The table below lists the options that were considered.
 
 | Part | Initial Option | Free-tier Caveat |
 |---|---|---|
@@ -128,9 +134,7 @@ It has not yet been decided whether the project will be hosted. Topic for the me
 - **Hosted environment:** PostgreSQL on Neon.
 - **Schema:** the same Flyway migrations are applied to both.
 
-To decide:
-- Will we host during the MVP or just run locally at first?
-- Will the organization's repository be public or private?
+Decided: the repository is public since 12/14, and the `main` branch is protected (pull request required, one approval from a `full-stack` code owner).
 
 ## Accelera Dev Requirements
 
@@ -183,13 +187,15 @@ erDiagram
 - All fields are required, except `comment`.
 
 ### Decisions
+- **Language:** messages the person sees, including API error messages, must be in Portuguese. Only the code (names, comments, commits, pull requests) is in English. Decided on 12/19; the API still answers in English.
+- **Sign-in attempts:** the API must limit failed sign-in attempts to 5. Decided on 12/19; not built yet.
 - **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
 - **Category as text:** the column is text, and the API accepts only the closed list in [Place Categories](#place-categories).
 - **Place summary calculated, not stored:** avoids stale data. See [Summary Rule](#summary-rule).
 
 ## Next Steps
 
-1. Present the proposal to the team.
-2. Validate requirements and ERD.
-3. Confirm template and required stack with Accelera Dev.
-4. Define roles, front-end division, and the open points of the summary rule.
+1. Confirm template and required stack with Accelera Dev.
+2. Decide how the first places enter the map (GERAL-10).
+3. Decide what stays out of the MVP and what comes later (GERAL-08).
+4. Write the end-to-end test script of the MVP (GERAL-11).
