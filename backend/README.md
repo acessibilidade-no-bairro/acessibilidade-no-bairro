@@ -10,7 +10,7 @@ With JDK 21 and Docker running:
 ./mvnw spring-boot:run
 ```
 
-Docker Compose starts PostgreSQL automatically and the API opens at http://localhost:8080.
+Docker Compose starts PostgreSQL automatically and the API opens at http://localhost:8080. The database port only accepts connections from your own computer.
 
 If you already have a local database volume from an earlier configuration, recreate it with `docker compose down -v` before starting the application.
 
@@ -34,7 +34,7 @@ The configuration is in `shared/security/SecurityConfig.java`.
 
 A new route is protected by default. To make it public, add it to `SecurityConfig` with its HTTP method, and add a test to `SecurityConfigTests`.
 
-The table says what security allows. Of the `/api` routes above, sign up, sign in and the place list exist so far. Registering a place (`POST /api/places`) also exists and needs login.
+The table says what security allows. Of the `/api` routes above, sign up, sign in and the place list exist so far. Registering a place (`POST /api/places`) and assessing it (`POST /api/places/{placeId}/assessments`) also exist and need login.
 
 ### Sign up and sign in
 
@@ -73,6 +73,34 @@ Both need the CSRF header (below).
 - The list is ordered by `id` and returns at most **500** places, the oldest ones. Places beyond that are not returned: filtering by visible area ([BE-16](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues/61)) is what solves it.
 - It shows only place data, never who registered it.
 
+### Register a place
+
+`POST /api/places` with `{ "name", "category", "latitude", "longitude" }`. Needs login and the CSRF header.
+
+| Case | Status |
+|---|---|
+| Place registered | `201` with `{ "id", "name", "category", "latitude", "longitude" }` |
+| Blank or long name (over 150), unknown category, coordinate out of range or with more than 20 decimal places | `400` |
+| Not logged in | `401` |
+
+### Assess a place
+
+`POST /api/places/{placeId}/assessments` with `{ "entrance", "restroom", "circulation", "visitDate", "comment" }`. Needs login and the CSRF header.
+
+- `entrance`, `restroom` and `circulation`: `YES`, `PARTIAL`, `NO` or `UNKNOWN`.
+- `visitDate`: `YYYY-MM-DD`, from `2000-01-01` to tomorrow.
+- `comment`: optional, up to 500 characters.
+
+| Case | Status |
+|---|---|
+| Assessment saved | `201` with `id`, `comment`, the three answers and `visitDate` |
+| Invalid field | `400` |
+| Not logged in | `401` |
+| Place does not exist | `404` "Place not found" |
+| This user already assessed this place | `409` "You have already assessed this place" |
+
+The author is always the signed in user and is never returned.
+
 ### Why session and cookie, not token
 
 We use a **server session**, identified by a cookie.
@@ -96,6 +124,8 @@ The browser sends the session cookie by itself, even when another site triggers 
 3. Send its value in the `X-XSRF-TOKEN` header.
 
 Without the header, the answer is 403, even before the login is checked.
+
+Signing in replaces the token: the response of `login` sets a new `XSRF-TOKEN` cookie. Read the cookie again before each request instead of keeping its value.
 
 ```bash
 curl -c cookies.txt http://localhost:8080/api/places
@@ -145,6 +175,8 @@ Errors handled by the API use `ProblemDetail` ([RFC 9457](https://www.rfc-editor
 | `title` | Status name |
 | `detail` | Error description |
 | `errors` | Only on validation errors: list with `field` and `message` |
+
+Messages are always in English, whatever the browser language. Text with the null character (`\u0000`) is refused with 400, because PostgreSQL cannot store it. A body that cannot be read, such as an unknown enum value, gets 400 without `errors`.
 
 Non-existent resource (404):
 
