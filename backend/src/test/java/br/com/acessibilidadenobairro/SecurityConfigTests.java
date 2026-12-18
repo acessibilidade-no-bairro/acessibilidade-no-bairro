@@ -18,6 +18,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -128,5 +129,36 @@ class SecurityConfigTests {
 						.cookie(token)
 						.header("X-XSRF-TOKEN", token.getValue()))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	@DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
+	void givesANewCsrfTokenOnSignIn() throws Exception {
+		Cookie before = mockMvc.perform(get("/api/places"))
+				.andReturn().getResponse().getCookie("XSRF-TOKEN");
+		assertNotNull(before);
+		String account = """
+				{"name": "Csrf", "email": "csrf@example.com", "password": "segredo123"}""";
+
+		mockMvc.perform(post("/api/auth/register")
+						.cookie(before)
+						.header("X-XSRF-TOKEN", before.getValue())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(account))
+				.andExpect(status().isCreated());
+		Cookie[] cookies = mockMvc.perform(post("/api/auth/login")
+						.cookie(before)
+						.header("X-XSRF-TOKEN", before.getValue())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(account))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getCookies();
+
+		Cookie after = Arrays.stream(cookies)
+				.filter(cookie -> cookie.getName().equals("XSRF-TOKEN"))
+				.reduce((first, second) -> second)
+				.orElseThrow();
+		assertFalse(after.getValue().isEmpty());
+		assertNotEquals(before.getValue(), after.getValue());
 	}
 }

@@ -1,7 +1,5 @@
 package br.com.acessibilidadenobairro.assessment;
 
-import jakarta.validation.constraints.AssertTrue;
-
 import java.time.LocalDate;
 
 public record AssessmentResponse(Long id, String comment, Answer entrance, Answer restroom, Answer circulation,

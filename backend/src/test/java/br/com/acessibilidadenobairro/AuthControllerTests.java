@@ -215,6 +215,24 @@ class AuthControllerTests {
 		assertNotEquals(idBeforeSignIn, session.getId());
 	}
 
+	@ParameterizedTest
+	@CsvSource({"name", "email"})
+	void rejectsSignUpWithTheNullCharacter(String field) throws Exception {
+		String name = field.equals("name") ? "Maria\u0000" : "Maria";
+		String email = field.equals("email") ? "maria\u0000@example.com" : "maria@example.com";
+
+		register(name, email, PASSWORD)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value(field));
+	}
+
+	@Test
+	void rejectsSignInWithTheNullCharacter() throws Exception {
+		login("maria\u0000@example.com", PASSWORD)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value("email"));
+	}
+
 	private static String emailWithLength(int length) {
 		StringBuilder domain = new StringBuilder();
 		int remaining = length - 65;
