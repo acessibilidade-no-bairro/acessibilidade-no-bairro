@@ -14,7 +14,19 @@ Docker Compose starts PostgreSQL automatically and the API opens at http://local
 
 If you already have a local database volume from an earlier configuration, recreate it with `docker compose down -v` before starting the application.
 
-API documentation (Swagger UI): http://localhost:8080/swagger-ui.html
+API documentation (Swagger UI) is available only with the `dev` profile. Start with `dev` to open it:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Then open http://localhost:8080/swagger-ui.html. Without `dev` (for example, with the default command below), both `/swagger-ui.html` and `/v3/api-docs` return `404`:
+
+```bash
+./mvnw spring-boot:run
+```
+
+The documentation is public while enabled and lists the API routes, including routes still under testing. Do not activate the `dev` profile when deploying.
 
 The project uses [Lombok](https://projectlombok.org/). If your IDE shows missing constructors, reload the Maven project and enable annotation processing.
 
@@ -28,7 +40,7 @@ The configuration is in `shared/security/SecurityConfig.java`.
 |---|---|---|
 | `GET` | `/api/places`, `/api/places/{id}` | Not needed |
 | `POST` | `/api/auth/register`, `/api/auth/login` | Not needed |
-| `GET` | `/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html` | Not needed |
+| `GET` | `/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html` | Not needed in `dev` only |
 | any | `/error` (used internally by Spring) | Not needed |
 | any | **everything else** | **Required** |
 
