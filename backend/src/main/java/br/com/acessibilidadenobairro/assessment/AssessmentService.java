@@ -25,7 +25,7 @@ public class AssessmentService {
     public AssessmentResponse create(Long placeId, CreateAssessmentRequest request, String email){
         AppUser user = appUserRepository.findByEmail(email).orElseThrow();
 
-        Place place = placeRepository.findById(placeId).orElseThrow(() -> new ResourceNotFoundException("place Not Found"));
+        Place place = placeRepository.findById(placeId).orElseThrow(() -> new ResourceNotFoundException("Place not found"));
 
         if (assessmentRepository.existsByUserAndPlace(user, place)){
             throw new ConflictException(ALREADY_ASSESSED);

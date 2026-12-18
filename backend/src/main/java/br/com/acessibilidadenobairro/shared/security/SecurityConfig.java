@@ -12,12 +12,14 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain (HttpSecurity httpSecurity, ProblemDetailAuthenticationEntryPoint problemDetailAuthenticationEntryPoint, ProblemDetailAccessDeniedHandler problemDetailAccessDeniedHandler){
+    SecurityFilterChain securityFilterChain (HttpSecurity httpSecurity, ProblemDetailAuthenticationEntryPoint problemDetailAuthenticationEntryPoint, ProblemDetailAccessDeniedHandler problemDetailAccessDeniedHandler, CsrfTokenRepository csrfTokenRepository){
         return httpSecurity.authorizeHttpRequests(authorizeConfig -> {
             authorizeConfig.requestMatchers(HttpMethod.GET, "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
             authorizeConfig.requestMatchers("/error").permitAll();
@@ -28,7 +30,12 @@ public class SecurityConfig {
             exceptionConfig.authenticationEntryPoint(problemDetailAuthenticationEntryPoint);
 
             exceptionConfig.accessDeniedHandler(problemDetailAccessDeniedHandler);
-        }).csrf(csrf -> csrf.spa()).build();
+        }).csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository)).build();
+    }
+
+    @Bean
+    CsrfTokenRepository csrfTokenRepository() {
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
     }
 
     @Bean
