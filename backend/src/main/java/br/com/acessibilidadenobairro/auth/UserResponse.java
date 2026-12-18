@@ -1,0 +1,10 @@
+package br.com.acessibilidadenobairro.auth;
+
+import br.com.acessibilidadenobairro.user.AppUser;
+
+public record UserResponse(Long id, String name, String email) {
+
+    static UserResponse from(AppUser user) {
+        return new UserResponse(user.getId(), user.getName(), user.getEmail());
+    }
+}

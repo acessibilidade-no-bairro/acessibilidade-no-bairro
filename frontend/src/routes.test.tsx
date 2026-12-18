@@ -5,7 +5,7 @@ import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { routes } from './routes'
 
 beforeAll(() => {
-  vi.stubGlobal('scrollTo', () => {}) // jsdom does not implement scrolling
+  vi.stubGlobal('scrollTo', () => {})
 })
 afterEach(cleanup)
 
@@ -33,6 +33,17 @@ test('the "Ver o mapa" button leads to the map page', async () => {
   renderAt('/')
   await userEvent.click(screen.getByRole('link', { name: 'Ver o mapa' }))
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mapa')
+})
+
+test('the header leads to the sign up form, and it leads to the sign in form', async () => {
+  renderAt('/')
+  await userEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Criar conta' }))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Criar conta')
+  expect(screen.getByLabelText('Nome')).toBeTruthy()
+
+  await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Entrar')
+  expect(screen.getByLabelText('Senha')).toBeTruthy()
 })
 
 test('unknown address shows the not found page', () => {

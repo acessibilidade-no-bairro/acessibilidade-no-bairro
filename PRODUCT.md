@@ -35,7 +35,7 @@ References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
 |---|---|
 | RF01 | View places on the map and in a list, without logging in |
 | RF02 | Create an account and sign in |
-| RF03 | Register a place (name, category, map point) |
+| RF03 | Register a place (name, category, map point). The person chooses the point by address search or map click and never types coordinates |
 | RF04 | Rate entrance/ramp, restroom, and interior circulation, with a comment |
 | RF05 | View place details, with a summary of ratings |
 | RF06 | Filter by category and criterion |
@@ -56,7 +56,43 @@ References to study: Wheelmap and OpenStreetMap's `wheelchair` tag.
 - Email is unique, ignoring upper and lower case.
 - Passwords have at least 8 characters. One too long for the hashing algorithm is rejected with a clear error.
 - Comments have at most 500 characters.
-- The visit date cannot be in the future.
+- The visit date cannot be in the future. The screen sends the date of the person's own day, and the server accepts up to one day ahead of its own date, so people ahead of UTC are not refused on their own "today". A visit date before 2000-01-01 is refused.
+
+## Place Categories
+
+Decided on 12/15. A place has exactly one category, and the API only accepts these values (the constant is what is stored and sent; the label is for the screen):
+
+| Value | Label | Examples |
+|---|---|---|
+| `FOOD_AND_DRINK` | Food and drink | restaurant, cafe, bar, bakery |
+| `HEALTH` | Health | hospital, health center, pharmacy, clinic |
+| `EDUCATION` | Education | school, university, library |
+| `SHOPPING` | Shopping | grocery store, shop, mall |
+| `PUBLIC_SERVICES` | Public services | city hall, bank, post office, police station |
+| `CULTURE_AND_LEISURE` | Culture and leisure | cinema, museum, square, park, gym |
+| `TRANSPORT` | Transport | station, bus stop, bus terminal |
+| `OTHER` | Other | a place that fits none of the above |
+
+Renaming a value breaks the places already saved with it, so the list stays closed once real places exist. Adding a value is safe.
+
+## Summary Rule
+
+Decided on 12/14:
+- Every rating, positive or negative, counts towards the place summary.
+- People who have not rated the place (or are not logged in) see the overall estimate.
+- People who rated the place see their own answer instead of the estimate.
+
+**Provisional** calculation, to be confirmed before BE-09:
+- Per criterion: (yes + 0.5 × partial) ÷ (yes + partial + no). "Don't know" is left out.
+- The screen shows "X% of answers" together with the number of answers.
+- No yes, partial or no answers: "no information". Exactly 50%: "opinions are divided".
+
+Example (entrance): 3 yes, 1 partial, 1 no and 1 don't know give 70%, from 5 answers. Ana, who answered "no", sees "no (your rating)".
+
+**TBD** before BE-09:
+- Does the filter use the person's own answer? Suggestion: yes.
+- From which value does a place count as accessible in the filter? Suggestion: above 50%.
+- Does someone who answered "don't know" see that or the estimate? Suggestion: the estimate.
 
 ## Non-Functional Requirements
 
@@ -148,12 +184,12 @@ erDiagram
 
 ### Decisions
 - **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
-- **Category as text:** the list of categories is still **TBD**.
-- **Place summary calculated, not stored:** avoids stale data. The calculation rule, also used in filtering, is **TBD**.
+- **Category as text:** the column is text, and the API accepts only the closed list in [Place Categories](#place-categories).
+- **Place summary calculated, not stored:** avoids stale data. See [Summary Rule](#summary-rule).
 
 ## Next Steps
 
 1. Present the proposal to the team.
 2. Validate requirements and ERD.
 3. Confirm template and required stack with Accelera Dev.
-4. Define roles, front-end division, categories, and summary rule.
+4. Define roles, front-end division, and the open points of the summary rule.

@@ -1,6 +1,12 @@
 spring:
+  web:
+    locale: en
   application:
     name: acessibilidade-no-bairro
+  jackson:
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:accessibility}
     username: ${DB_USERNAME:accessibility}
