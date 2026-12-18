@@ -15,3 +15,8 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate # schema is created only by Flyway
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.net.URI;
@@ -36,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
+@ActiveProfiles("dev")
 class SecurityConfigTests {
 
 	@Autowired
@@ -49,6 +51,12 @@ class SecurityConfigTests {
 	void servesApiDocumentationWithoutLogin(String path) throws Exception {
 		mockMvc.perform(get(path))
 				.andExpect(status().isOk());
+	}
+
+	@Test
+	void redirectsToSwaggerUiWithoutLogin() throws Exception {
+		mockMvc.perform(get("/swagger-ui.html"))
+				.andExpect(status().is3xxRedirection());
 	}
 
 	@ParameterizedTest
