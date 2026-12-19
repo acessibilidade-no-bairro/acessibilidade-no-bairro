@@ -152,6 +152,7 @@ The author is always the signed in user and is never returned.
 - **`percentage`:** `(YES + 0.5 × PARTIAL) ÷ (YES + PARTIAL + NO) × 100`. It is `null` when nobody answered `YES`, `PARTIAL` or `NO`, and then `answers` is `0`. The front end writes the message for that case. `0.0` is different from `null`: everybody answered `NO`.
 - **`assessments`:** at most **50**, from the most recent visit to the oldest (same date: the newest assessment first). Assessments beyond the 50th are not returned.
 - **`mine`:** `true` only for the assessment of the signed in user. Without login, or when the user did not assess the place, every item has `false`. The cap can leave the user's own assessment out of the list.
+- The cap of 50 is a team decision (12/19), so the screen does not show too much information. The summary is not affected.
 - It never returns who assessed the place, nor who registered it.
 
 ### Why session and cookie, not token
@@ -210,7 +211,8 @@ The list returns only place data. The rating summary comes from the place detail
 
 ### Before hosting
 
-Swagger is public in every environment. Decide whether to turn it off in production.
+- Swagger is already limited to the `dev` profile (see the top of this file).
+- **Planned:** limit failed sign-in attempts to 5 (decided on 12/19, not built yet; the details are defined in its card).
 
 ## Checks
 
@@ -229,7 +231,7 @@ Errors handled by the API use `ProblemDetail` ([RFC 9457](https://www.rfc-editor
 | `detail` | Error description |
 | `errors` | Only on validation errors: list with `field` and `message` |
 
-Messages are always in English, whatever the browser language. Text with the null character (`\u0000`) is refused with 400, because PostgreSQL cannot store it. A body that cannot be read, such as an unknown enum value, gets 400 without `errors`.
+Messages are always in English today, whatever the browser language. The team decided on 12/19 that the messages the person sees must be in Portuguese, with only the code in English; this is not built yet. Text with the null character (`\u0000`) is refused with 400, because PostgreSQL cannot store it. A body that cannot be read, such as an unknown enum value, gets 400 without `errors`.
 
 Non-existent resource (404):
 
