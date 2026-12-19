@@ -79,6 +79,7 @@ test('lists each place with its name and category', async () => {
     'Padaria da Esquina: Comida e bebida',
     'Posto de Saúde: Saúde',
   ])
+  expect(fetch).toHaveBeenCalledTimes(1)
 })
 
 test('shows the map with the OpenStreetMap attribution in every state', async () => {
@@ -90,6 +91,18 @@ test('shows the map with the OpenStreetMap attribution in every state', async ()
   expect(link().getAttribute('href')).toBe('https://www.openstreetmap.org/copyright') // loading
   await screen.findByRole('alert')
   expect(link()).toBeTruthy()
+})
+
+test.each([
+  ['empty', [], 'Nenhum lugar cadastrado ainda.'],
+  ['ready', [{ id: 1, name: 'Padaria', category: 'OTHER', latitude: -23.55, longitude: -46.63 }], 'Padaria'],
+])('shows the OpenStreetMap attribution in the %s state', async (_state, answer, text) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(answer))))
+
+  render(<MapPage />)
+  await screen.findByText(text)
+
+  expect(screen.getByRole('link', { name: 'OpenStreetMap' })).toBeTruthy()
 })
 
 test('puts one marker per place on the map', async () => {

@@ -1,13 +1,16 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, beforeAll, expect, test, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { routes } from './routes'
 
 beforeAll(() => {
   vi.stubGlobal('scrollTo', () => {})
+  // the map page fetches on arrival: leave it loading instead of calling a real network
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
 })
 afterEach(cleanup)
+afterAll(() => vi.unstubAllGlobals())
 
 function renderAt(path: string) {
   render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
