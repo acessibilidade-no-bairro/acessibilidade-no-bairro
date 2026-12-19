@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listAllPlaces, type Place } from '../api/places'
 import { PlaceList } from '../components/PlaceList'
+import { PlaceMap } from '../components/PlaceMap'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; places: Place[] }
 
@@ -38,6 +39,7 @@ export function MapPage() {
           </>
         )}
         {state.status === 'ready' && state.places.length === 0 && <p>Nenhum lugar cadastrado ainda.</p>}
+        <PlaceMap places={state.status === 'ready' ? state.places : []} />
         {state.status === 'ready' && state.places.length > 0 && <PlaceList places={state.places} />}
       </div>
     </section>

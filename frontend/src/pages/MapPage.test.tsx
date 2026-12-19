@@ -80,3 +80,26 @@ test('lists each place with its name and category', async () => {
     'Posto de Saúde: Saúde',
   ])
 })
+
+test('shows the map with the OpenStreetMap attribution in every state', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+
+  render(<MapPage />)
+  const link = () => screen.getByRole('link', { name: 'OpenStreetMap' })
+
+  expect(link().getAttribute('href')).toBe('https://www.openstreetmap.org/copyright') // loading
+  await screen.findByRole('alert')
+  expect(link()).toBeTruthy()
+})
+
+test('puts one marker per place on the map', async () => {
+  stubPlaces()
+
+  render(<MapPage />)
+  await screen.findAllByRole('listitem')
+
+  expect(document.querySelectorAll('img.leaflet-marker-icon')).toHaveLength(2)
+  for (const { name } of places) {
+    expect(screen.getByAltText(name).getAttribute('title')).toBe(name)
+  }
+})

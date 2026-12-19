@@ -78,3 +78,4 @@ footer img{height:48px;margin-bottom:12px}
 .retry{margin-top:12px}
 .place-list{margin-top:24px}
 .place-list li{border-top:2px solid var(--map);padding:12px 0}
+.places-map{height:420px;margin-top:24px;border:2px solid var(--bord);border-radius:16px;isolation:isolate}
