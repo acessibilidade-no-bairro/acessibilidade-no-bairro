@@ -103,3 +103,13 @@ test('puts one marker per place on the map', async () => {
     expect(screen.getByAltText(name).getAttribute('title')).toBe(name)
   }
 })
+
+test('names the focusable map so screen readers can tell what it is', () => {
+  vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+
+  render(<MapPage />)
+
+  const map = screen.getByRole('region', { name: 'Mapa dos lugares' })
+  expect(map.classList.contains('leaflet-container')).toBe(true)
+  expect(map.getAttribute('tabindex')).toBe('0')
+})

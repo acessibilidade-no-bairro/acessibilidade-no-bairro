@@ -13,9 +13,15 @@ import { DEFAULT_CENTER, DEFAULT_ZOOM } from '../map/defaultView'
 L.Icon.Default.imagePath = ''
 L.Icon.Default.mergeOptions({ iconUrl: markerIcon, iconRetinaUrl: markerIcon2x, shadowUrl: markerShadow })
 
+// The focusable element is Leaflet's own container, which MapContainer does not pass aria props to
+function nameMapRegion(map: L.Map | null) {
+  map?.getContainer().setAttribute('role', 'region')
+  map?.getContainer().setAttribute('aria-label', 'Mapa dos lugares')
+}
+
 export function PlaceMap({ places }: { places: Place[] }) {
   return (
-    <MapContainer className="places-map" center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} zoomControl={false}>
+    <MapContainer ref={nameMapRegion} className="places-map" center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} zoomControl={false}>
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
