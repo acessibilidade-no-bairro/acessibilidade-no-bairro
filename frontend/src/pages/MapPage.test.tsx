@@ -25,3 +25,11 @@ test('shows an error when the API answers with an error status', async () => {
 
   expect((await screen.findByRole('alert')).textContent).toBe(message)
 })
+
+test('shows a status while the places are loading', () => {
+  vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+
+  render(<MapPage />)
+
+  expect(screen.getByRole('status').textContent).toBe('Carregando lugares…')
+})

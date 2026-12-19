@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
-import { listAllPlaces } from '../api/places'
+import { listAllPlaces, type Place } from '../api/places'
+
+type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; places: Place[] }
 
 export function MapPage() {
-  const [places, setPlaces] = useState<unknown[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [state, setState] = useState<State>({ status: 'loading' })
 
   useEffect(() => {
     listAllPlaces()
-      .then(setPlaces)
-      .catch(() => setError('Não foi possível carregar os lugares. Tente novamente mais tarde.'))
+      .then((places) => setState({ status: 'ready', places }))
+      .catch(() => setState({ status: 'error' }))
   }, [])
 
   return (
@@ -16,9 +17,11 @@ export function MapPage() {
       <div className="w">
         <title>Mapa · Acessibilidade no Bairro</title>
         <h1>Mapa</h1>
-        {!places && !error && <p role="status">Carregando lugares…</p>}
-        {error && <p role="alert">{error}</p>}
-        {places && <p>Lugares encontrados: {places.length}</p>}
+        {state.status === 'loading' && <p role="status">Carregando lugares…</p>}
+        {state.status === 'error' && (
+          <p role="alert">Não foi possível carregar os lugares. Tente novamente mais tarde.</p>
+        )}
+        {state.status === 'ready' && <p>Lugares encontrados: {state.places.length}</p>}
       </div>
     </section>
   )
