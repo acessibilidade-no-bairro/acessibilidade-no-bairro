@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { MapPage } from './MapPage'
 
@@ -42,4 +43,19 @@ test('says there are no places yet when the list is empty', async () => {
   expect(await screen.findByText('Nenhum lugar cadastrado ainda.')).toBeTruthy()
   expect(screen.queryByRole('listitem')).toBeNull()
   expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('fetches again when the person asks to retry after an error', async () => {
+  const fetchMock = vi
+    .fn()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(new Response('[]'))
+  vi.stubGlobal('fetch', fetchMock)
+
+  render(<MapPage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }))
+
+  expect(await screen.findByText('Nenhum lugar cadastrado ainda.')).toBeTruthy()
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(fetchMock).toHaveBeenCalledTimes(2)
 })
