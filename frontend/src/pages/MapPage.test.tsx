@@ -122,3 +122,33 @@ test('keeps keyboard focus on the page when the retry button goes away', async (
 
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
 })
+
+test('announces loading and the empty list through the same status element', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('[]')))
+
+  render(<MapPage />)
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('Carregando lugares…')
+
+  await screen.findByText('Nenhum lugar cadastrado ainda.')
+  expect(screen.getByRole('status')).toBe(status)
+  expect(status.textContent).toBe('Nenhum lugar cadastrado ainda.')
+})
+
+test('leaves the status empty when there are places', async () => {
+  stubPlaces()
+
+  render(<MapPage />)
+  await screen.findAllByRole('listitem')
+
+  expect(screen.getByRole('status').textContent).toBe('')
+})
+
+test('leaves the status empty when loading fails', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+
+  render(<MapPage />)
+  await screen.findByRole('alert')
+
+  expect(screen.getByRole('status').textContent).toBe('')
+})

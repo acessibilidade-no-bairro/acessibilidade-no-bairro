@@ -35,10 +35,12 @@ export function MapPage() {
     <section>
       <div className="w">
         <title>Mapa · Acessibilidade no Bairro</title>
-        <h1 ref={headingRef} tabIndex={-1}>
-          Mapa
-        </h1>
-        {state.status === 'loading' && <p role="status">Carregando lugares…</p>}
+        <h1 ref={headingRef} tabIndex={-1}>Mapa</h1>
+        {/* Always mounted: screen readers announce changes to a live region, not a new one */}
+        <p role="status">
+          {state.status === 'loading' && 'Carregando lugares…'}
+          {state.status === 'ready' && state.places.length === 0 && 'Nenhum lugar cadastrado ainda.'}
+        </p>
         {state.status === 'error' && (
           <>
             <p role="alert">Não foi possível carregar os lugares. Tente novamente mais tarde.</p>
@@ -47,7 +49,6 @@ export function MapPage() {
             </button>
           </>
         )}
-        {state.status === 'ready' && state.places.length === 0 && <p>Nenhum lugar cadastrado ainda.</p>}
         <PlaceMap places={state.status === 'ready' ? state.places : []} />
         {state.status === 'ready' && state.places.length > 0 && <PlaceList places={state.places} />}
       </div>
