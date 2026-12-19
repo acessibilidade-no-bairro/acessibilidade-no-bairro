@@ -33,3 +33,13 @@ test('shows a status while the places are loading', () => {
 
   expect(screen.getByRole('status').textContent).toBe('Carregando lugares…')
 })
+
+test('says there are no places yet when the list is empty', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('[]')))
+
+  render(<MapPage />)
+
+  expect(await screen.findByText('Nenhum lugar cadastrado ainda.')).toBeTruthy()
+  expect(screen.queryByRole('listitem')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
