@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { listAllPlaces, type Place } from '../api/places'
 import { PlaceList } from '../components/PlaceList'
 import { PlaceMap } from '../components/PlaceMap'
@@ -7,6 +7,7 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; pl
 
 export function MapPage() {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Entering 'loading' (first render or retry) is what triggers the fetch
   useEffect(() => {
@@ -24,16 +25,24 @@ export function MapPage() {
     }
   }, [state.status])
 
+  function retry() {
+    // The button disappears, so move focus before it is lost to the body
+    headingRef.current?.focus()
+    setState({ status: 'loading' })
+  }
+
   return (
     <section>
       <div className="w">
         <title>Mapa · Acessibilidade no Bairro</title>
-        <h1>Mapa</h1>
+        <h1 ref={headingRef} tabIndex={-1}>
+          Mapa
+        </h1>
         {state.status === 'loading' && <p role="status">Carregando lugares…</p>}
         {state.status === 'error' && (
           <>
             <p role="alert">Não foi possível carregar os lugares. Tente novamente mais tarde.</p>
-            <button type="button" className="btn retry" onClick={() => setState({ status: 'loading' })}>
+            <button type="button" className="btn retry" onClick={retry}>
               Tentar novamente
             </button>
           </>

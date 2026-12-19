@@ -113,3 +113,12 @@ test('names the focusable map so screen readers can tell what it is', () => {
   expect(map.classList.contains('leaflet-container')).toBe(true)
   expect(map.getAttribute('tabindex')).toBe('0')
 })
+
+test('keeps keyboard focus on the page when the retry button goes away', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockReturnValue(new Promise(() => {})))
+
+  render(<MapPage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }))
+
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+})
