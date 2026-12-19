@@ -76,3 +76,5 @@ footer img{height:48px;margin-bottom:12px}
 .error-summary a{color:#B3261E;font-weight:600}
 
 .retry{margin-top:12px}
+.place-list{margin-top:24px}
+.place-list li{border-top:2px solid var(--map);padding:12px 0}

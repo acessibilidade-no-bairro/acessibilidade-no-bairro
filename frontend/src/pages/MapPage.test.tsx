@@ -59,3 +59,24 @@ test('fetches again when the person asks to retry after an error', async () => {
   expect(screen.queryByRole('alert')).toBeNull()
   expect(fetchMock).toHaveBeenCalledTimes(2)
 })
+
+const places = [
+  { id: 1, name: 'Padaria da Esquina', category: 'FOOD_AND_DRINK', latitude: -23.55, longitude: -46.63 },
+  { id: 2, name: 'Posto de Saúde', category: 'HEALTH', latitude: -23.56, longitude: -46.64 },
+]
+
+function stubPlaces() {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(places))))
+}
+
+test('lists each place with its name and category', async () => {
+  stubPlaces()
+
+  render(<MapPage />)
+
+  const items = await screen.findAllByRole('listitem')
+  expect(items.map((item) => item.textContent)).toEqual([
+    'Padaria da Esquina: Comida e bebida',
+    'Posto de Saúde: Saúde',
+  ])
+})
