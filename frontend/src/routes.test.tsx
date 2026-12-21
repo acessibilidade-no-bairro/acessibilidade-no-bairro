@@ -35,7 +35,7 @@ test('changing the filter changes the answers of the places', async () => {
 test('the "Ver o mapa" button leads to the map page', async () => {
   renderAt('/')
   await userEvent.click(screen.getByRole('link', { name: 'Ver o mapa' }))
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mapa')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Lugares próximos')
 })
 
 test('the header leads to the sign up form, and it leads to the sign in form', async () => {

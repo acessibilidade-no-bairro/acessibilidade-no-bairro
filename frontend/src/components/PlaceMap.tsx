@@ -1,50 +1,95 @@
 import L from 'leaflet'
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
-import markerIcon from 'leaflet/dist/images/marker-icon.png'
-import markerShadow from 'leaflet/dist/images/marker-shadow.png'
-import 'leaflet/dist/leaflet.css'
-import { MapContainer, Marker, Popup, TileLayer, ZoomControl } from 'react-leaflet'
-import type { Place } from '../api/places'
-import { categoryLabel } from '../categories'
-import { DEFAULT_CENTER, DEFAULT_ZOOM } from '../map/defaultView'
+import { useEffect, useRef } from 'react'
+import { CircleMarker, Marker, Tooltip, useMapEvents } from 'react-leaflet'
+import type { Area } from '../api/geocoding'
+import type { Place, PlaceDetail } from '../api/places'
+import type { Criterion } from '../assessment'
+import { type MarkerKind, markerIcon } from '../map/markers'
+import { criterionResult } from '../placeAccessibility'
+import { BaseMap } from './BaseMap'
 
-// Leaflet's default marker looks for its images next to its CSS, which breaks under Vite: use the
-// bundled files, and clear imagePath so Leaflet does not put a folder in front of them
-L.Icon.Default.imagePath = ''
-L.Icon.Default.mergeOptions({ iconUrl: markerIcon, iconRetinaUrl: markerIcon2x, shadowUrl: markerShadow })
+export type Origin = { position: [number, number]; isUser: boolean; area?: Area }
 
-// The focusable element is Leaflet's own container, which MapContainer does not pass aria props to
-function nameMapRegion(map: L.Map | null) {
-  map?.getContainer().setAttribute('role', 'region')
-  map?.getContainer().setAttribute('aria-label', 'Mapa dos lugares')
+// What the person is looking at after moving the map
+export type View = { center: [number, number]; area: Area }
+
+type ViewProps = { origin: Origin; firstPlaces: Place[]; onMove: (view: View) => void }
+
+// Opens the map around the origin with the first places in view. From then on the person is free to go
+// anywhere, and the page is told what they are looking at.
+function MapView({ origin, firstPlaces, onMove }: ViewProps) {
+  const openingRef = useRef(false)
+  const map = useMapEvents({
+    moveend: () => {
+      if (openingRef.current) return
+      const { lat, lng } = map.getCenter().wrap()
+      const bounds = map.getBounds()
+      // Past the edge of the world the longitudes go on (190 instead of -170), so bring them back
+      const shift = lng - map.getCenter().lng
+      onMove({
+        center: [lat, lng],
+        area: { south: bounds.getSouth(), north: bounds.getNorth(), west: bounds.getWest() + shift, east: bounds.getEast() + shift },
+      })
+    },
+  })
+
+  useEffect(() => {
+    const points = firstPlaces.map((place): [number, number] => [place.latitude, place.longitude])
+    // The middle of a searched city may be far from its places, so it only counts when there are none
+    if (origin.isUser || points.length === 0) {
+      points.push(origin.position)
+    }
+    openingRef.current = true
+    map.fitBounds(L.latLngBounds(points), { padding: [44, 44], maxZoom: 15, animate: false })
+    openingRef.current = false
+  }, [map, origin, firstPlaces])
+  return null
 }
 
-export function PlaceMap({ places }: { places: Place[] }) {
+function markerKind(detail: PlaceDetail | 'error' | undefined, criterion: Criterion): MarkerKind {
+  if (detail === undefined || detail === 'error') {
+    return 'lugar'
+  }
+  return detail.assessments.length === 0 ? 'lugar-sem-avaliacao' : criterionResult(detail, criterion).answer
+}
+
+type Props = {
+  origin: Origin
+  firstPlaces: Place[]
+  places: Place[]
+  details: Record<number, PlaceDetail | 'error'>
+  criterion: Criterion
+  selectedId: number | null
+  onSelect: (place: Place) => void
+  onMove: (view: View) => void
+}
+
+export function PlaceMap({ origin, firstPlaces, places, details, criterion, selectedId, onSelect, onMove }: Props) {
+  const mapRef = useRef<L.Map | null>(null)
+
   return (
-    <MapContainer ref={nameMapRegion} className="places-map" center={DEFAULT_CENTER} zoom={DEFAULT_ZOOM} zoomControl={false}>
-      <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      />
-      <ZoomControl zoomInTitle="Aproximar" zoomOutTitle="Afastar" />
+    <BaseMap label="Mapa dos lugares próximos" mapRef={mapRef} center={origin.position} zoom={15}>
+      <MapView origin={origin} firstPlaces={firstPlaces} onMove={onMove} />
+      {origin.isUser && (
+        <CircleMarker center={origin.position} radius={9} interactive={false} pathOptions={{ color: '#3A1245', weight: 3, fillColor: '#FFC91F', fillOpacity: 1 }} />
+      )}
       {places.map((place) => (
-        <Marker key={place.id} position={[place.latitude, place.longitude]} title={place.name} alt={place.name}>
-          <Popup
-            eventHandlers={{
-              // Leaflet hardcodes this label in English and has no option for it
-              add: (event) =>
-                event.target
-                  .getElement()
-                  ?.querySelector('.leaflet-popup-close-button')
-                  ?.setAttribute('aria-label', 'Fechar'),
-            }}
-          >
-            <b>{place.name}</b>
-            <br />
-            {categoryLabel(place.category)}
-          </Popup>
+        <Marker
+          key={place.id}
+          position={[place.latitude, place.longitude]}
+          icon={markerIcon(markerKind(details[place.id], criterion))}
+          title={place.name}
+          alt={place.name}
+          zIndexOffset={place.id === selectedId ? 1000 : 0}
+          eventHandlers={{ click: () => onSelect(place) }}
+        >
+          {place.id === selectedId && (
+            <Tooltip permanent direction="bottom">
+              {place.name}
+            </Tooltip>
+          )}
         </Marker>
       ))}
-    </MapContainer>
+    </BaseMap>
   )
 }
