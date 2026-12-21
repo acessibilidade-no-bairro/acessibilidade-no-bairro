@@ -40,6 +40,8 @@ The configuration is in `shared/security/SecurityConfig.java`.
 |---|---|---|
 | `GET` | `/api/places`, `/api/places/{id}` | Not needed |
 | `POST` | `/api/auth/register`, `/api/auth/login` | Not needed |
+| `POST` | `/api/auth/logout` | Not needed, but it needs the CSRF header |
+| `GET` | `/api/auth/me` | Required |
 | `GET` | `/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html` | Not needed in `dev` only |
 | any | `/error` (used internally by Spring) | Not needed |
 | any | **everything else** | **Required** |
@@ -67,11 +69,47 @@ Both need the CSRF header (below).
 | Signed in | `200` with `{ "id", "name", "email" }` and the `JSESSIONID` session cookie |
 | Blank field | `400` with `errors` |
 | Unknown email or wrong password | `401` "Invalid email or password", the same for both |
+| 5 failed attempts for the same account or the same IP (details in "Limit of failed sign-ins") | `429` with the `Retry-After` header, in seconds |
 
 - The email is stored in lower case, and is unique ignoring case.
 - The password is stored only as a BCrypt hash. BCrypt reads at most 72 bytes, so longer passwords are refused. Accented letters take 2 bytes, emoji 4.
 - Sign up does not sign in: the front-end calls `register`, then `login`.
 - Sign up tells whether an email is already in use. Hiding it would need email confirmation, which is out of the MVP.
+
+### Who is signed in and sign out
+
+`GET /api/auth/me` (needs the session cookie):
+
+| Case | Status |
+|---|---|
+| Signed in | `200` with `{ "id", "name", "email" }`, never the password or its hash |
+| Not signed in | `401` "You need to log in", in the standard error format |
+| The user of the session no longer exists | `401` "User no longer exists" |
+
+`POST /api/auth/logout` (needs the CSRF header and the session cookie):
+
+| Case | Status |
+|---|---|
+| Signed out | `204` without a body. The session is ended on the server, so the same `JSESSIONID` no longer works (`/api/auth/me` answers `401`) |
+| Without the CSRF header | `403` |
+| Not signed in | `204` (nothing to end) |
+
+Logout only works with `POST`.
+
+### Limit of failed sign-ins
+
+`POST /api/auth/login` counts failed attempts (wrong password, unknown email, password over 72 bytes) per account and per IP, in memory.
+
+- After **5 failures in a row**, the sixth attempt is refused with `429` and the `Retry-After` header (seconds, rounded up). The block lasts **1 hour** from the fifth failure.
+- While blocked, even the correct password is refused. After the block ends, the count starts again from 1.
+- A correct sign-in resets the count of the account, not the count of the IP.
+- The account key is the email in lower case, like in sign up.
+- An entry with no new failure for 24 hours is removed (a task runs every 10 minutes).
+
+Limits to know:
+- The counters live in the memory of the app: they are lost when the app restarts, and they work with one instance only.
+- The IP is `request.getRemoteAddr()`. Behind a proxy (Vite in development, a reverse proxy in hosting) every user may look like the same IP, so the IP limit would block them together. Do not trust `X-Forwarded-For` without a proxy you control.
+- Someone who knows an email can block that account for 1 hour by failing 5 times. This was accepted for the MVP.
 
 ### List places
 
@@ -212,7 +250,7 @@ The list returns only place data. The rating summary comes from the place detail
 ### Before hosting
 
 - Swagger is already limited to the `dev` profile (see the top of this file).
-- **Planned:** limit failed sign-in attempts to 5 (decided on 12/19, not built yet; the details are defined in its card).
+- The limit of failed sign-ins exists (see "Limit of failed sign-ins"). Before hosting, review the IP and the memory limits described there.
 
 ## Checks
 
