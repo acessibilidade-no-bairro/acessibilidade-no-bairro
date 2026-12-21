@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, login, register } from '../api/auth'
 import { ErrorSummary, type FormError } from '../components/ErrorSummary'
 import { TextField } from '../components/TextField'
+import { returnPath } from '../returnPath'
 
 const BCRYPT_MAX_BYTES = 72
 const LABELS: Record<string, string> = { name: 'Nome', email: 'E-mail', password: 'Senha' }
@@ -43,6 +44,7 @@ function errorsFromApi(error: unknown): FormError[] {
 
 export function SignUpPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -74,10 +76,10 @@ export function SignUpPage() {
     // The API does not sign in on sign up, so the page does it right after.
     try {
       await login({ email: data.email, password })
-      navigate('/')
+      navigate(returnPath(location.state) ?? '/')
     } catch {
       // The account exists, only the automatic sign in failed: the person can sign in by hand.
-      navigate('/entrar')
+      navigate('/entrar', { state: location.state })
     }
   }
 
@@ -120,7 +122,7 @@ export function SignUpPage() {
           </button>
         </form>
         <p>
-          Já tem conta? <Link to="/entrar">Entrar</Link>
+          Já tem conta? <Link to="/entrar" state={location.state}>Entrar</Link>
         </p>
       </div>
     </section>

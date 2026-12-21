@@ -4,13 +4,14 @@ type Props = {
     value: string
     onChange: (value: string) => void
     autoComplete: string
-    type?: 'text' | 'email' | 'password'
+    type?: 'text' | 'email' | 'password' | 'date'
+    max?: string
     hint?: string
     error?: string
 }
 
 // Label, hint and error are linked to the input, so a screen reader reads them when the field gets focus.
-export function TextField({ id, label, value, onChange, autoComplete, type = 'text', hint, error }: Props) {
+export function TextField({ id, label, value, onChange, autoComplete, type = 'text', max, hint, error }: Props) {
     const hintId = `${id}-hint`
     const errorId = `${id}-error`
     const describedBy = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ')
@@ -24,6 +25,7 @@ export function TextField({ id, label, value, onChange, autoComplete, type = 'te
                 id={id}
                 name={id}
                 type={type}
+                max={max}
                 autoComplete={autoComplete}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
