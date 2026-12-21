@@ -1,5 +1,7 @@
 package br.com.acessibilidadenobairro;
 
+import br.com.acessibilidadenobairro.auth.LoginAttemptLimiter;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -47,6 +49,14 @@ class AuthControllerTests {
 
 	@Autowired
 	private PasswordEncoder passwordEncoder;
+
+	@Autowired
+	private LoginAttemptLimiter loginAttemptLimiter;
+
+	@BeforeEach
+	void resetLimiter() {
+		LoginLimiterTestSupport.clear(loginAttemptLimiter);
+	}
 
 	@Test
 	void registersAUserWithoutShowingThePassword() throws Exception {
@@ -213,6 +223,54 @@ class AuthControllerTests {
 				.andExpect(status().isOk());
 
 		assertNotEquals(idBeforeSignIn, session.getId());
+	}
+
+	@Test
+	void signsOutAndTheOldSessionStopsWorking() throws Exception {
+		MockHttpSession session = signedInSession();
+
+		mockMvc.perform(post("/api/auth/logout").session(session).with(csrf()))
+				.andExpect(status().isNoContent());
+
+		assertTrue(session.isInvalid());
+		mockMvc.perform(get("/api/anything").session(session))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void rejectsSignOutWithoutTheCsrfToken() throws Exception {
+		MockHttpSession session = signedInSession();
+
+		mockMvc.perform(post("/api/auth/logout").session(session))
+				.andExpect(status().isForbidden());
+
+		mockMvc.perform(get("/api/anything").session(session))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void signsOutWithoutBeingSignedInAsANoOp() throws Exception {
+		mockMvc.perform(post("/api/auth/logout").with(csrf()))
+				.andExpect(status().isNoContent());
+	}
+
+	@Test
+	void doesNotSignOutWithGet() throws Exception {
+		MockHttpSession session = signedInSession();
+
+		mockMvc.perform(get("/api/auth/logout").session(session))
+				.andExpect(status().is4xxClientError());
+
+		mockMvc.perform(get("/api/anything").session(session))
+				.andExpect(status().isNotFound());
+	}
+
+	private MockHttpSession signedInSession() throws Exception {
+		register("Maria", "maria@example.com", PASSWORD).andExpect(status().isCreated());
+		MvcResult result = login("maria@example.com", PASSWORD).andExpect(status().isOk()).andReturn();
+		MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+		assertNotNull(session);
+		return session;
 	}
 
 	@ParameterizedTest

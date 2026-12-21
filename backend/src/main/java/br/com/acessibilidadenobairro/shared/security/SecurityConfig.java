@@ -3,6 +3,7 @@ package br.com.acessibilidadenobairro.shared.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -10,8 +11,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 
@@ -30,7 +32,7 @@ public class SecurityConfig {
             exceptionConfig.authenticationEntryPoint(problemDetailAuthenticationEntryPoint);
 
             exceptionConfig.accessDeniedHandler(problemDetailAccessDeniedHandler);
-        }).csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository)).build();
+        }).logout(logout -> logout.logoutUrl("/api/auth/logout").logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT))).csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository)).build();
     }
 
     @Bean

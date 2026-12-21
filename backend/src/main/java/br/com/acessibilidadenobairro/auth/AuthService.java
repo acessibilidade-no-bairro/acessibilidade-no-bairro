@@ -5,6 +5,7 @@ import br.com.acessibilidadenobairro.user.AppUser;
 import br.com.acessibilidadenobairro.user.AppUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,6 @@ public class AuthService {
     public UserResponse findUser(String email) {
         return repository.findByEmail(email)
                 .map(UserResponse::from)
-                .orElseThrow();
+                .orElseThrow(() -> new UsernameNotFoundException("User Not Found"));
     }
 }

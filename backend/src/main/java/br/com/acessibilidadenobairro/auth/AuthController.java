@@ -17,11 +17,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
 
@@ -33,6 +29,7 @@ public class AuthController {
     private static final int BCRYPT_MAX_BYTES = 72;
 
     private final AuthService authService;
+    private final LoginAttemptLimiter loginAttemptLimiter;
     private final AuthenticationManager authenticationManager;
     private final CsrfTokenRepository csrfTokenRepository;
 
@@ -48,12 +45,22 @@ public class AuthController {
     @PostMapping("/login")
     public UserResponse login(@Valid @RequestBody LoginRequest body,
                               HttpServletRequest request, HttpServletResponse response) {
-        if (body.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
-            throw new BadCredentialsException("Password longer than BCrypt reads");
-        }
+        String ip = request.getRemoteAddr();
+        loginAttemptLimiter.checkBlocked(body.email(), ip);
 
-        Authentication authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
+        Authentication authentication;
+        try {
+            if (body.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
+                throw new BadCredentialsException("Password longer than BCrypt reads");
+            }
+
+            authentication = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
+        } catch (BadCredentialsException e) {
+            loginAttemptLimiter.recordFailure(body.email(), ip);
+            throw e;
+        }
+        loginAttemptLimiter.recordSuccess(body.email());
 
         if (request.getSession(false) != null) {
             request.changeSessionId();
@@ -73,4 +80,12 @@ public class AuthController {
         new CsrfAuthenticationStrategy(csrfTokenRepository).onAuthentication(authentication, request, response);
         ((CsrfToken) request.getAttribute(CsrfToken.class.getName())).getToken();
     }
+
+    @GetMapping("/me")
+    public UserResponse me(Authentication authentication){
+
+        return authService.findUser(authentication.getName());
+
+    }
+
 }
