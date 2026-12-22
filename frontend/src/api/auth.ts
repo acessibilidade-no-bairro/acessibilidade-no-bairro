@@ -25,7 +25,7 @@ async function csrfToken(): Promise<string> {
     }
     return readCookie('XSRF-TOKEN') ?? ''
 }
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+export async function postJson<T>(path: string, body: unknown): Promise<T> {
     const response = await fetch(path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': await csrfToken() },

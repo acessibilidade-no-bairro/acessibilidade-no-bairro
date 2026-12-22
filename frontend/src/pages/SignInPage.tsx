@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, login } from '../api/auth'
 import { ErrorSummary, type FormError } from '../components/ErrorSummary'
+import { FocusedMessage } from '../components/FocusedMessage'
 import { TextField } from '../components/TextField'
+import { returnPath } from '../returnPath'
 
 // Only blank fields are checked here, like the API does: any other wrong sign in gets the same 401.
 function validate(email: string, password: string): FormError[] {
@@ -26,6 +28,8 @@ function errorsFromApi(error: unknown): FormError[] {
 
 export function SignInPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const from = returnPath(location.state)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FormError[]>([])
@@ -46,7 +50,7 @@ export function SignInPage() {
     setSending(true)
     try {
       await login({ email: email.trim(), password })
-      navigate('/')
+      navigate(from ?? '/')
     } catch (error) {
       setErrors(errorsFromApi(error))
       setSending(false)
@@ -58,6 +62,7 @@ export function SignInPage() {
       <div className="w">
         <title>Entrar · Acessibilidade no Bairro</title>
         <h1>Entrar</h1>
+        {from && <FocusedMessage>Entre para continuar. O que você preencheu está guardado.</FocusedMessage>}
         <ErrorSummary errors={errors} />
         <form
           className="form"
@@ -90,7 +95,7 @@ export function SignInPage() {
           </button>
         </form>
         <p>
-          Ainda não tem conta? <Link to="/criar-conta">Criar conta</Link>
+          Ainda não tem conta? <Link to="/criar-conta" state={location.state}>Criar conta</Link>
         </p>
       </div>
     </section>

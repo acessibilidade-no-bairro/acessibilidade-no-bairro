@@ -10,6 +10,8 @@ const labels: Record<string, string> = {
   OTHER: 'Outro',
 }
 
+export const categories = Object.entries(labels).map(([value, label]) => ({ value, label }))
+
 export function categoryLabel(category: string): string {
   return labels[category] ?? labels.OTHER
 }

@@ -1,6 +1,6 @@
 # Product
 
-> **Draft.** Items marked as **TBD** or **to be confirmed** may still change. State on 12/19: the API has sign up, sign in, places (register, list, detail with summary) and assessments (create). The front end has the home page, the map and list of places, sign in and sign up. Editing and deleting assessments, filters and search are not built yet.
+> **Draft.** Items marked as **TBD** or **to be confirmed** may still change. State on 12/19: the API has sign up, sign in, places (register, list, detail with summary) and assessments (create). The front end has the home page, the map and list of places, place registration with address search and its first assessment, sign in and sign up. The map shows the accessibility of each place, by criterion. Editing and deleting assessments, filters and search by place name are not built yet.
 
 ## The Problem
 
@@ -188,7 +188,7 @@ erDiagram
 
 ### Decisions
 - **Language:** messages the person sees, including API error messages, must be in Portuguese. Only the code (names, comments, commits, pull requests) is in English. Decided on 12/19; the API still answers in English.
-- **Default map view:** the map opens on São Paulo (Praça da Sé) by default. Decided on 12/19.
+- **Default map view:** the map page asks the browser for the person's location and shows only the places within 5 km, nearest first, 5 at a time. The location is not stored and is not sent to our API. Outside services do get part of it: OpenStreetMap receives the requests for the map images of the area on the screen, and in the registration form Nominatim receives the point marked on the map, to find its address, and the approximate area of the map with an address search. The point of a registered place is sent to our API and is public. Without the location, the person searches for a city or neighborhood, and all places in the searched area count. From there the person can move the map anywhere, and the list follows the visible area. Decided on 12/22, replacing São Paulo (12/19).
 - **Sign-in attempts:** the API must limit failed sign-in attempts to 5. Decided on 12/19; not built yet.
 - **Criteria as columns:** there are three fixed criteria in the MVP, which keeps filtering simpler. If new criteria arise frequently, it will be worth separating them into their own table.
 - **Category as text:** the column is text, and the API accepts only the closed list in [Place Categories](#place-categories).
