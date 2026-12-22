@@ -27,7 +27,7 @@ function renderPicker() {
 
   function Form() {
     const [address, setAddress] = useState('Texto antigo')
-    const [point, setPoint] = useState<Point>(start)
+    const [point, setPoint] = useState<Point | null>(start)
     return (
       <PointPicker
         id="address"

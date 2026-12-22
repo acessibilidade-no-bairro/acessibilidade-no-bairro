@@ -19,9 +19,15 @@ type ViewProps = { origin: Origin; firstPlaces: Place[]; onMove: (view: View) =>
 // anywhere, and the page is told what they are looking at.
 function MapView({ origin, firstPlaces, onMove }: ViewProps) {
   const openingRef = useRef(false)
+  const openedRef = useRef<Origin | null>(null)
+  const movedRef = useRef(false)
   const map = useMapEvents({
+    movestart: () => {
+      if (!openingRef.current) movedRef.current = true
+    },
     moveend: () => {
       if (openingRef.current) return
+      movedRef.current = true // resizing the map has no movestart
       const { lat, lng } = map.getCenter().wrap()
       const bounds = map.getBounds()
       // Past the edge of the world the longitudes go on (190 instead of -170), so bring them back
@@ -34,6 +40,11 @@ function MapView({ origin, firstPlaces, onMove }: ViewProps) {
   })
 
   useEffect(() => {
+    // The places may arrive after the person moved the map. Only a new origin takes it from where they left it.
+    if (openedRef.current !== origin) movedRef.current = false
+    openedRef.current = origin
+    if (movedRef.current) return
+
     const points = firstPlaces.map((place): [number, number] => [place.latitude, place.longitude])
     // The middle of a searched city may be far from its places, so it only counts when there are none
     if (origin.isUser || points.length === 0) {
@@ -81,7 +92,16 @@ export function PlaceMap({ origin, firstPlaces, places, details, criterion, sele
           title={place.name}
           alt={place.name}
           zIndexOffset={place.id === selectedId ? 1000 : 0}
-          eventHandlers={{ click: () => onSelect(place) }}
+          eventHandlers={{
+            click: () => onSelect(place),
+            // Leaflet makes the marker a button, but only answers Enter when it has a popup
+            keydown: ({ originalEvent }) => {
+              if (originalEvent.key === 'Enter' || originalEvent.key === ' ') {
+                originalEvent.preventDefault() // the focus moves to the list, which must not get the same key
+                onSelect(place)
+              }
+            },
+          }}
         >
           {place.id === selectedId && (
             <Tooltip permanent direction="bottom">

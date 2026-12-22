@@ -296,6 +296,72 @@ test('with the search offline, the point can still be marked by keyboard and by 
   expect(sentBody(fetchMock).longitude).toBeCloseTo(-43.1, 0)
 })
 
+test('changing the address drops the point of the old one, and says so', async () => {
+  const fetchMock = stubApi()
+  renderPage()
+  await fillForm()
+  expect(screen.getByAltText('Ponto do lugar')).toBeTruthy()
+
+  await userEvent.type(screen.getByLabelText('Endereço'), ', Recife')
+
+  expect(screen.getByRole('status').textContent).toContain('O endereço mudou, então o ponto foi desmarcado.')
+  expect(screen.queryByAltText('Ponto do lugar')).toBeNull()
+  expect(pressed(paulista.label)).toBe('false')
+  expect(inputValue('Endereço')).toBe('Avenida Paulista, Recife')
+  await submit()
+  expect(screen.getByRole('region', { name: 'Há 1 problema' }).textContent).toContain('Marque onde fica o lugar')
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test.each([
+  ['picked from the search', () => {}],
+  ['marked on the map', () => userEvent.click(screen.getByRole('button', { name: 'Marcar o centro do mapa' }))],
+])('a new search that finds nothing leaves no point %s behind', async (_origin, mark) => {
+  const fetchMock = stubApi()
+  renderPage()
+  await fillForm()
+  await mark()
+  searchMock.mockResolvedValue([])
+
+  await userEvent.click(screen.getByRole('button', { name: 'Buscar endereço' }))
+
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Nenhum endereço encontrado'))
+  expect(screen.queryByAltText('Ponto do lugar')).toBeNull()
+  await submit()
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('a point brought back after signing in is dropped too when the address changes', async () => {
+  stubApi([401, { status: 401 }], [200, { id: 1, name: 'Maria', email: 'maria@example.com' }])
+  renderPage()
+  await fillForm()
+  await submit()
+  await userEvent.type(await screen.findByLabelText('E-mail'), 'maria@example.com')
+  await userEvent.type(screen.getByLabelText('Senha'), 'segredo123')
+  await userEvent.click(main().getByRole('button', { name: 'Entrar' }))
+  await screen.findByRole('heading', { level: 1, name: 'Cadastrar lugar' })
+  expect(screen.getByAltText('Ponto do lugar')).toBeTruthy()
+
+  await userEvent.type(screen.getByLabelText('Endereço'), '!')
+
+  expect(screen.queryByAltText('Ponto do lugar')).toBeNull()
+})
+
+test('a point marked on the map stays when the person only adjusts the text', async () => {
+  const fetchMock = stubApi([201, museum], [201, {}])
+  renderPage()
+  await fillForm()
+  await userEvent.click(screen.getByRole('button', { name: 'Marcar o centro do mapa' }))
+  await screen.findByDisplayValue('Rua da Consolação, São Paulo')
+
+  await userEvent.type(screen.getByLabelText('Endereço'), ', fundos')
+
+  expect(screen.getByAltText('Ponto do lugar')).toBeTruthy()
+  await submit()
+  await screen.findByRole('heading', { name: 'Lugar cadastrado' })
+  expect(sentBody(fetchMock).latitude).toBeCloseTo(paulista.latitude, 3)
+})
+
 test('adjusting the point on the map unmarks the address that was picked', async () => {
   const fetchMock = stubApi([201, museum], [201, {}])
   renderPage()

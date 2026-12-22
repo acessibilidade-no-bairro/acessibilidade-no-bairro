@@ -42,7 +42,7 @@ type Props = {
   address: string
   onAddressChange: (address: string) => void
   point: Point | null
-  onPointChange: (point: Point) => void
+  onPointChange: (point: Point | null) => void
   error?: string
 }
 
@@ -61,6 +61,9 @@ export function PointPicker({ id, address, onAddressChange, point, onPointChange
   const errorId = `${id}-error`
 
   const settledRef = useRef(point !== null)
+  // The point stands for the text of the address, and not for a place marked on the map. A form that comes back
+  // after signing in does not say which one it was, so a point with an address counts as coming from it.
+  const fromAddressRef = useRef(point !== null && address !== '')
 
   // Leaving the page must not fill the address of the next form
   useEffect(() => () => lookupRef.current?.abort(), [])
@@ -79,7 +82,7 @@ export function PointPicker({ id, address, onAddressChange, point, onPointChange
     lookupRef.current?.abort()
     searchingRef.current = true
     setResults([])
-    setPickedId(null)
+    clearPoint() // if nothing is found, the old point must not be registered with the new address
     setStatus('Buscando endereço…')
     try {
       const map = mapRef.current
@@ -103,6 +106,22 @@ export function PointPicker({ id, address, onAddressChange, point, onPointChange
     }
   }
 
+  function clearPoint() {
+    setPickedId(null)
+    if (point) {
+      onPointChange(null)
+    }
+  }
+
+  function changeAddress(text: string) {
+    lookupRef.current?.abort() // do not write over what the person is typing
+    onAddressChange(text)
+    if (point && fromAddressRef.current) {
+      clearPoint()
+      setStatus('O endereço mudou, então o ponto foi desmarcado. Busque de novo ou marque o ponto no mapa.')
+    }
+  }
+
   async function goToUser() {
     settledRef.current = true
     lookupRef.current?.abort()
@@ -117,6 +136,7 @@ export function PointPicker({ id, address, onAddressChange, point, onPointChange
   function pickAddress(result: Address) {
     lookupRef.current?.abort()
     settledRef.current = true
+    fromAddressRef.current = true
     onPointChange({ latitude: result.latitude, longitude: result.longitude })
     setPickedId(result.id)
     setStatus('Ponto marcado no endereço escolhido.')
@@ -125,6 +145,7 @@ export function PointPicker({ id, address, onAddressChange, point, onPointChange
 
   async function pickOnMap(picked: Point) {
     settledRef.current = true
+    fromAddressRef.current = false
     onPointChange(picked)
     setPickedId(null)
     setSearchError('')
@@ -167,10 +188,7 @@ export function PointPicker({ id, address, onAddressChange, point, onPointChange
             type="text"
             autoComplete="off"
             value={address}
-            onChange={(event) => {
-              lookupRef.current?.abort() // do not write over what the person is typing
-              onAddressChange(event.target.value)
-            }}
+            onChange={(event) => changeAddress(event.target.value)}
             onKeyDown={(event) => {
               // Enter searches here, instead of sending the whole form
               if (event.key === 'Enter') {

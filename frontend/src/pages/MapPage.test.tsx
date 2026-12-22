@@ -307,6 +307,18 @@ describe('on a map with a real size', () => {
     expect(document.activeElement).toBe(row('Padaria da Esquina'))
   })
 
+  test.each([['Enter', '{Enter}'], ['Space', ' ']])('a marker opens its row with %s too', async (_name, key) => {
+    stubPlacesApi([bakery, clinic])
+    renderPage()
+    await screen.findByText('Ainda sem avaliação')
+
+    marker('Padaria da Esquina').focus()
+    await userEvent.keyboard(key)
+
+    expect(row('Padaria da Esquina').getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(row('Padaria da Esquina'))
+  })
+
   test('every nearby place has a marker, and one outside the first 5 joins the list when chosen', async () => {
     const many = Array.from({ length: 8 }, (_, i) => detailOf({ ...clinic, id: i + 1, name: `Lugar ${i + 1}`, latitude: -8.051 - i / 1000 }))
     stubPlacesApi(many)
@@ -347,6 +359,95 @@ describe('on a map with a real size', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Usar minha localização' }))
     await waitFor(async () => expect(await rows()).toEqual(['Posto de Saúde: Ainda sem avaliação']))
+  })
+
+  // In view after moving 720 px to the right
+  const east = { ...clinic, id: 9, name: 'Porto', longitude: -34.9 + 0.031 }
+  // How far the map was moved. Framing the places again takes it back to 0.
+  const moved = () => map()!.querySelector<HTMLElement>('.leaflet-map-pane')!.style.transform
+
+  // The list of places stays open until the test answers it
+  function holdPlaces() {
+    const answers: ((response: Response) => void)[] = []
+    const fetchMock = stubPlacesApi([clinic, east])
+    const answer = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((url) => (url === '/api/places' ? new Promise((resolve) => answers.push(resolve)) : answer(url)))
+    return {
+      succeed: async (index: number) => act(async () => answers[index](await answer('/api/places'))),
+      fail: async (index: number) => act(async () => answers[index](new Response('', { status: 500 }))),
+    }
+  }
+
+  test('places that arrive after the person moved the map do not pull it back', async () => {
+    const places = holdPlaces()
+    renderPage()
+    await waitFor(() => expect(map()).toBeTruthy())
+    await press(RIGHT, 3)
+
+    await places.succeed(0)
+
+    expect(await rows()).toEqual([expect.stringContaining('Porto')])
+    expect(moved()).toBe('translate3d(-720px, 0px, 0px)')
+  })
+
+  test('places that arrive during the first move do not pull the map back either', async () => {
+    const places = holdPlaces()
+    renderPage()
+    await waitFor(() => expect(map()).toBeTruthy())
+    fireEvent.focus(map()!)
+    fireEvent.keyDown(map()!, { keyCode: RIGHT, shiftKey: true })
+
+    await places.succeed(0)
+    await act(() => new Promise((resolve) => setTimeout(resolve, 350)))
+
+    expect(moved()).toBe('translate3d(-240px, 0px, 0px)')
+    expect(position()).toBe('A lista mostra os lugares desta área do mapa.')
+  })
+
+  test('places that arrive after the window changed size do not move the map', async () => {
+    const places = holdPlaces()
+    renderPage()
+    await waitFor(() => expect(map()).toBeTruthy())
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+    fireEvent(window, new Event('resize'))
+    await waitFor(() => expect(position()).toBe('A lista mostra os lugares desta área do mapa.'))
+    const resized = moved()
+    expect(resized).not.toBe('translate3d(0px, 0px, 0px)')
+
+    await places.succeed(0)
+
+    expect(moved()).toBe(resized)
+  })
+
+  test('trying again after an error keeps the map where the person left it', async () => {
+    const places = holdPlaces()
+    renderPage()
+    await waitFor(() => expect(map()).toBeTruthy())
+    await places.fail(0)
+    await press(RIGHT, 3)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    await places.succeed(1)
+
+    expect(await rows()).toEqual([expect.stringContaining('Porto')])
+    expect(moved()).toBe('translate3d(-720px, 0px, 0px)')
+  })
+
+  test('asking for the location frames the places again, even after moving the map', async () => {
+    const places = holdPlaces()
+    renderPage()
+    await waitFor(() => expect(map()).toBeTruthy())
+    await press(RIGHT, 3)
+    await userEvent.click(screen.getByRole('button', { name: 'Usar minha localização' }))
+
+    await places.succeed(0)
+
+    await waitFor(async () => expect(await rows()).toHaveLength(2))
+    for (const name of ['Posto de Saúde', 'Porto']) {
+      const [x] = offset(name)
+      expect(x).toBeGreaterThan(0)
+      expect(x).toBeLessThan(500)
+    }
   })
 
   test('a location that arrives after the person moved the map does not pull it back', async () => {
