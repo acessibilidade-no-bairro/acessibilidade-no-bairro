@@ -5,6 +5,7 @@ import br.com.acessibilidadenobairro.user.AppUser;
 import br.com.acessibilidadenobairro.user.AppUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +23,7 @@ public class AuthService {
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
-        String email = request.email().toLowerCase(Locale.ROOT);
+        String email = normalizeEmail(request.email());
         if (repository.findByEmail(email).isPresent()) {
             throw new ConflictException(EMAIL_IN_USE);
         }
@@ -35,10 +36,15 @@ public class AuthService {
         }
     }
 
+    // The only place that decides how an email is written: sign up, sign in and the sign-in limit all use it
+    static String normalizeEmail(String email) {
+        return email.toLowerCase(Locale.ROOT);
+    }
+
     @Transactional(readOnly = true)
     public UserResponse findUser(String email) {
         return repository.findByEmail(email)
                 .map(UserResponse::from)
-                .orElseThrow();
+                .orElseThrow(() -> new UsernameNotFoundException("User Not Found"));
     }
 }

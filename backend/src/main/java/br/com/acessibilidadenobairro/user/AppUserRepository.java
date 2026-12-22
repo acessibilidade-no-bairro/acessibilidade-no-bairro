@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
-    @Query("select u from AppUser u where lower(u.email) = lower(:email)")
+    // :email is not lowered here: PostgreSQL and Java lower some letters differently, and a second
+    // conversion would let more than one spelling find the same account
+    @Query("select u from AppUser u where lower(u.email) = :email")
     Optional<AppUser> findByEmail(@Param("email") String email);
 }
