@@ -45,8 +45,9 @@ public class AuthController {
     @PostMapping("/login")
     public UserResponse login(@Valid @RequestBody LoginRequest body,
                               HttpServletRequest request, HttpServletResponse response) {
+        String email = AuthService.normalizeEmail(body.email());
         String ip = request.getRemoteAddr();
-        loginAttemptLimiter.checkBlocked(body.email(), ip);
+        loginAttemptLimiter.reserve(email, ip);
 
         Authentication authentication;
         try {
@@ -55,12 +56,15 @@ public class AuthController {
             }
 
             authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, body.password()));
         } catch (BadCredentialsException e) {
-            loginAttemptLimiter.recordFailure(body.email(), ip);
+            loginAttemptLimiter.recordFailure(email, ip);
+            throw e;
+        } catch (RuntimeException | Error e) {
+            loginAttemptLimiter.release(email, ip);
             throw e;
         }
-        loginAttemptLimiter.recordSuccess(body.email());
+        loginAttemptLimiter.recordSuccess(email, ip);
 
         if (request.getSession(false) != null) {
             request.changeSessionId();

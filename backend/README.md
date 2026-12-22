@@ -67,7 +67,7 @@ Both need the CSRF header (below).
 | Case | Status |
 |---|---|
 | Signed in | `200` with `{ "id", "name", "email" }` and the `JSESSIONID` session cookie |
-| Blank field | `400` with `errors` |
+| Blank field, or email over 254 characters | `400` with `errors` |
 | Unknown email or wrong password | `401` "Invalid email or password", the same for both |
 | 5 failed attempts for the same account or the same IP (details in "Limit of failed sign-ins") | `429` with the `Retry-After` header, in seconds |
 
@@ -101,9 +101,11 @@ Logout only works with `POST`.
 `POST /api/auth/login` counts failed attempts (wrong password, unknown email, password over 72 bytes) per account and per IP, in memory.
 
 - After **5 failures in a row**, the sixth attempt is refused with `429` and the `Retry-After` header (seconds, rounded up). The block lasts **1 hour** from the fifth failure.
+- An attempt takes one of the 5 places **before** the password is checked, and gives it back if it does not fail. So parallel attempts cannot go over the limit. When failures and attempts in progress already fill the 5 places, the next one gets `429` with `Retry-After: 1`: this is not the 1 hour block, only a wait for the others to end.
+- A server error (for example, the database is down) does not count as a failure.
 - While blocked, even the correct password is refused. After the block ends, the count starts again from 1.
 - A correct sign-in resets the count of the account, not the count of the IP.
-- The account key is the email in lower case, like in sign up.
+- The account key is the email in lower case, converted once by `AuthService.normalizeEmail`. Sign up, the account search and the limit use the same text, so each account has one counter.
 - An entry with no new failure for 24 hours is removed (a task runs every 10 minutes).
 
 Limits to know:

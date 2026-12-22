@@ -1,6 +1,7 @@
 package br.com.acessibilidadenobairro;
 
 import br.com.acessibilidadenobairro.auth.LoginAttemptLimiter;
+import br.com.acessibilidadenobairro.user.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,9 @@ class LoginRateLimitControllerTests {
 
 	@Autowired
 	private LoginAttemptLimiter loginAttemptLimiter;
+
+	@Autowired
+	private AppUserRepository appUserRepository;
 
 	@BeforeEach
 	void resetLimiter() throws Exception {
@@ -92,6 +96,38 @@ class LoginRateLimitControllerTests {
 
 		login(EMAIL, PASSWORD, "10.4.0.1").andExpect(status().isTooManyRequests());
 		login(EMAIL, PASSWORD, "10.4.0.2").andExpect(status().isOk());
+	}
+
+	@Test
+	void countsEveryLetterCaseOfTheEmailAsTheSameAccount() throws Exception {
+		String[] spellings = {"maria@example.com", "Maria@example.com", "MARIA@example.com", "maria@EXAMPLE.com", "Maria@Example.Com"};
+		for (int i = 0; i < 5; i++) {
+			login(spellings[i], "wrong-password", "10.5.0." + i).andExpect(status().isUnauthorized());
+		}
+
+		login("mARIA@example.com", PASSWORD, "10.5.0.99").andExpect(status().isTooManyRequests());
+	}
+
+	@Test
+	void aDottedCapitalIDoesNotReachABlockedAccount() throws Exception {
+		for (int i = 0; i < 5; i++) {
+			login(EMAIL, "wrong-password", "10.6.0." + i).andExpect(status().isUnauthorized());
+		}
+
+		login("mar\u0130a@example.com", PASSWORD, "10.6.0.99").andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void theAccountSearchFindsOnlyTheNormalizedEmail() {
+		assertTrue(appUserRepository.findByEmail(EMAIL).isPresent());
+		assertTrue(appUserRepository.findByEmail("MARIA@example.com").isEmpty());
+	}
+
+	@Test
+	void correctSignInsDoNotCountForTheIp() throws Exception {
+		for (int i = 0; i < 6; i++) {
+			login(EMAIL, PASSWORD, "10.7.0.1").andExpect(status().isOk());
+		}
 	}
 
 	private void register() throws Exception {

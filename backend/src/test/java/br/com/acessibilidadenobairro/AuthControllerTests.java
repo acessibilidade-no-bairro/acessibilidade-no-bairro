@@ -175,6 +175,21 @@ class AuthControllerTests {
 	}
 
 	@Test
+	void acceptsASignInEmailWith254Characters() throws Exception {
+		register("Maria", emailWithLength(254), PASSWORD).andExpect(status().isCreated());
+
+		login(emailWithLength(254), PASSWORD).andExpect(status().isOk());
+	}
+
+	@Test
+	void rejectsASignInEmailWith255Characters() throws Exception {
+		login(emailWithLength(255), PASSWORD)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].field").value("email"));
+	}
+
+	@Test
 	void keepsTheUserSignedInThroughTheSession() throws Exception {
 		register("Maria", "maria@example.com", PASSWORD).andExpect(status().isCreated());
 

@@ -23,7 +23,7 @@ public class AuthService {
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
-        String email = request.email().toLowerCase(Locale.ROOT);
+        String email = normalizeEmail(request.email());
         if (repository.findByEmail(email).isPresent()) {
             throw new ConflictException(EMAIL_IN_USE);
         }
@@ -34,6 +34,11 @@ public class AuthService {
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException(EMAIL_IN_USE);
         }
+    }
+
+    // The only place that decides how an email is written: sign up, sign in and the sign-in limit all use it
+    static String normalizeEmail(String email) {
+        return email.toLowerCase(Locale.ROOT);
     }
 
     @Transactional(readOnly = true)
