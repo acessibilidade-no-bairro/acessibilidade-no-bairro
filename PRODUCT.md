@@ -1,6 +1,6 @@
 # Product
 
-> **Draft.** Items marked as **TBD** or **to be confirmed** may still change. State on 12/19: the API has sign up, sign in, places (register, list, detail with summary) and assessments (create). The front end has the home page, the map and list of places, place registration with address search and its first assessment, sign in and sign up. The map shows the accessibility of each place, by criterion. Editing and deleting assessments, filters and search by place name are not built yet.
+> **Draft.** Items marked as **TBD** or **to be confirmed** may still change. State on 12/23: the API has sign up, sign in, places (register, list with filters by category and criterion, detail with summary) and assessments (create). The front end has the home page, the map and list of places, place registration with address search and its first assessment, sign in and sign up. The map shows the accessibility of each place, by criterion. Editing and deleting assessments, the filters on the screen and search by place name are not built yet.
 
 ## The Problem
 
@@ -97,6 +97,9 @@ Decided on 12/18:
 Decided on 12/19:
 - The place detail lists at most **50** assessments, on purpose, so the screen does not show too much information. The summary still counts all of them.
 - Because of the cap, someone whose assessment is older than the 50 newest sees the estimate instead of their own answer. The team accepted this for the MVP.
+
+Decided on 12/23:
+- Someone who answered "partial" does not see the place in the filter of that criterion: partial is worth 0.5, and the filter requires more than 50%.
 
 ## Non-Functional Requirements
 

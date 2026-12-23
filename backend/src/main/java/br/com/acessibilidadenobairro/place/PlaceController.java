@@ -22,8 +22,15 @@ public class PlaceController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<PlaceResponse> listAllPlaces(){
-        return placeService.listAllPlaces();
+    public List<PlaceResponse> listAllPlaces(@ModelAttribute Filter filter, Authentication authentication ){
+        String email = null;
+
+        if (authentication != null){
+            email = authentication.getName();
+        }
+
+        return placeService.listAllPlaces(email, filter);
+
     }
 
     @GetMapping("/{id}")
@@ -37,5 +44,6 @@ public class PlaceController {
         return placeService.getDetail(id, email);
 
     }
+
 
 }

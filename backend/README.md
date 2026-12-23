@@ -115,14 +115,34 @@ Limits to know:
 
 ### List places
 
-`GET /api/places`, without login and without parameters.
+`GET /api/places`, without login. The filters are optional and combine with AND:
+
+| Parameter | Meaning |
+|---|---|
+| `category` | One value of the list in `PRODUCT.md` ("Place Categories") |
+| `criterion` | `ENTRANCE`, `RESTROOM` or `CIRCULATION`: only places accessible in it. Repeat it to require more than one |
+
+```text
+GET /api/places?category=HEALTH&criterion=ENTRANCE&criterion=RESTROOM
+```
 
 | Case | Status |
 |---|---|
-| Places registered | `200` with `id`, `name`, `category`, `latitude` and `longitude` of each one |
-| No place yet | `200` with `[]` |
+| Places found | `200` with `id`, `name`, `category`, `latitude` and `longitude` of each one |
+| No place yet, or none passes the filters | `200` with `[]` |
+| Unknown `category` or `criterion` | `400` with `errors` |
 
-- The list is ordered by `id` and returns at most **500** places, the oldest ones. Places beyond that are not returned: filtering by visible area ([BE-16](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues/61)) is what solves it.
+How `criterion` decides if a place is accessible (the rule is in `PRODUCT.md`, "Summary Rule"):
+
+| Who is asking | What counts | The place passes when |
+|---|---|---|
+| Not signed in, or did not assess the place | The average of all the answers, without `UNKNOWN` | It is above 50%. Exactly 50%, or no answers, does not pass |
+| Signed in and assessed the place | Their own answer | They answered `YES`. `PARTIAL` and `NO` do not pass |
+| Signed in and answered `UNKNOWN` | The average, as in the first row | It is above 50% |
+
+So the same address can return different lists with and without login.
+
+- The list is ordered by `id` and returns at most **500** places, the oldest ones. The filters run in the database, before this cut. Places beyond 500 are not returned: filtering by visible area ([BE-16](https://github.com/acessibilidade-no-bairro/acessibilidade-no-bairro/issues/61)) is what solves it.
 - It shows only place data, never who registered it.
 
 ### Register a place
@@ -228,9 +248,9 @@ curl -i -b cookies.txt -H "X-XSRF-TOKEN: $TOKEN" -X POST http://localhost:8080/a
 # 401: the CSRF check passed, only the login is missing
 ```
 
-### Places: `GET /api/places` (planned contract)
+### Places: `GET /api/places` (contract)
 
-BE-07 builds the list without parameters (see "List places"); the parameters are not built yet. This is the single contract for BE-07, BE-16, BE-17 and BE-10, so each card does not invent its own. Public, no login. Every parameter is optional, and they combine with AND.
+The list and the `category` and `criterion` filters are built (see "List places"); the visible area and `q` are not built yet. This is the single contract for BE-07, BE-16, BE-17 and BE-10, so each card does not invent its own. Public, no login. Every parameter is optional, and they combine with AND.
 
 | Parameter | Meaning | Card |
 |---|---|---|
@@ -238,13 +258,13 @@ BE-07 builds the list without parameters (see "List places"); the parameters are
 | `north`, `south`, `east`, `west` | Visible area. All four or none | BE-16 |
 | `q` | Part of the place name, ignoring case and accents | BE-17 |
 | `category` | One value of the closed list in `PRODUCT.md` | BE-10 |
-| criterion filters | Defined in BE-10, after the decision in GERAL-09 | BE-10 |
+| `criterion` | `ENTRANCE`, `RESTROOM` or `CIRCULATION`. It can be repeated | BE-10 |
 
 | Case | Status |
 |---|---|
 | List, even when empty (`[]`) | `200` with `id`, `name`, `category`, `latitude`, `longitude` per place |
 | Only some of the four area values, a value out of range, `north` below `south` | `400` with `errors` |
-| Unknown `category`, blank or too long `q` | `400` with `errors` |
+| Unknown `category` or `criterion`, blank or too long `q` | `400` with `errors` |
 | More places than the cap | At most 500 places (set in BE-07). BE-16 reviews this and documents any change here |
 
 The list returns only place data. The rating summary comes from the place detail (see "Place detail").
