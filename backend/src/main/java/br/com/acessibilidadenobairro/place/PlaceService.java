@@ -47,21 +47,20 @@ public class PlaceService {
 
         Long userId = findUserId(email);
 
+        List<PlaceResponse> places = repository.findByFilter(filter.category(), entrance, restroom,circulation, userId, Limit.of(MAX_PLACES_IN_LIST)).stream().map(PlaceResponse::from).toList();
 
-        List<PlaceResponse> frommed = repository.findByFilter(filter.category(), entrance, restroom,circulation, userId, Limit.of(MAX_PLACES_IN_LIST)).stream().map(PlaceResponse::from).toList();
-
-        return frommed;
+        return places;
     }
 
     @Transactional(readOnly = true)
     public PlaceDetailResponse getDetail(Long id, String email) {
         Place place = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Place not found"));
 
-        CriterionSummaryResponse entranceById = CriterionSummaryResponse.from(assessmentRepository.countEntranceByPlaceId(id));
+        CriterionSummaryResponse entranceSummary = CriterionSummaryResponse.from(assessmentRepository.countEntranceByPlaceId(id));
 
-        CriterionSummaryResponse placebyId = CriterionSummaryResponse.from(assessmentRepository.countRestroomByPlaceId(id));
+        CriterionSummaryResponse restroomSummary = CriterionSummaryResponse.from(assessmentRepository.countRestroomByPlaceId(id));
 
-        CriterionSummaryResponse circulationById = CriterionSummaryResponse.from(assessmentRepository.countCirculationByPlaceId(id));
+        CriterionSummaryResponse circulationSummary = CriterionSummaryResponse.from(assessmentRepository.countCirculationByPlaceId(id));
 
         Long userId = findUserId(email);
 
@@ -71,22 +70,22 @@ public class PlaceService {
         })
         .toList();
 
-        PlaceSummaryResponse summaryResponse = new PlaceSummaryResponse(entranceById, placebyId, circulationById);
+        PlaceSummaryResponse summaryResponse = new PlaceSummaryResponse(entranceSummary, restroomSummary, circulationSummary);
 
         return new PlaceDetailResponse(place.getId(), place.getName(), place.getCategory(), place.getLatitude(), place.getLongitude(), summaryResponse,assessments);
 
     }
 
     private @Nullable Long findUserId(String email) {
-        Long singnedInUserId = null;
+        Long signedInUserId = null;
         if (email != null) {
-            Optional<AppUser> box = userRepository.findByEmail(email);
-            if (box.isPresent()) {
-                singnedInUserId = box.get().getId();
+            Optional<AppUser> user = userRepository.findByEmail(email);
+            if (user.isPresent()) {
+                signedInUserId = user.get().getId();
             }
         }
 
-        return singnedInUserId;
+        return signedInUserId;
     }
 
 }
