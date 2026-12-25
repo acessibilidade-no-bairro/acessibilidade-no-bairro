@@ -24,7 +24,7 @@ function errorsFromApi(error: unknown): FormError[] {
     return [{ message: 'E-mail ou senha incorretos.' }]
   }
   if (error instanceof ApiError && error.status === 429) {
-    return [{ message: 'Teste novamente em 1 hora.' }]
+    return [{ message: 'Muitas tentativas de entrar. Tente de novo mais tarde.' }]
   }
   return [{ message: 'Não foi possível entrar agora. Tente de novo em instantes.' }]
 }

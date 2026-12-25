@@ -72,14 +72,14 @@ test('says the email or password is wrong without telling which one', async () =
   expect(screen.getByLabelText('Senha').getAttribute('aria-invalid')).toBeNull()
 })
 
-test('says to try again in one hour when the sign in is blocked', async () => {
+test('says to try again later when the sign in is blocked', async () => {
   stubApi(429, { status: 429 })
   renderPage()
 
   await fillAndSubmit('maria@example.com', 'segredo123')
 
   const summary = await screen.findByRole('region', { name: 'Há 1 problema' })
-  expect(summary.textContent).toContain('Teste novamente em 1 hora.')
+  expect(summary.textContent).toContain('Muitas tentativas de entrar. Tente de novo mais tarde.')
 })
 
 test('says when the API cannot be reached', async () => {
